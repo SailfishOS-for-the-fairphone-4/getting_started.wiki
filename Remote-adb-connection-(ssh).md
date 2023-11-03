@@ -1,6 +1,6 @@
 # Debugging with adb on the buildserver
 
-Using adb on the buildserver can speed up debugging/flashing and allows connecting to the fairphone adb shell.
+Using adb on the buildserver can speed up debugging, installing rpm packages and other adb functions.
 This wiki page is inspired by this [webpage](https://www.waynepiekarski.net/blog/2015/11/android-remote-adb.htm).
 
 # Installing adb
