@@ -54,3 +54,13 @@ adb logcat -b all -v color -d
 adb shell logcat 
 ```
 [Logcat info](https://developer.android.com/tools/logcat)
+
+# Getting root permision with adb shell
+If you want to get root permision with adb shell to excecute commands that need elevated permission use the following command:
+
+make sure to exit from the shell first
+
+```Shell
+adb root
+adb shell
+```
