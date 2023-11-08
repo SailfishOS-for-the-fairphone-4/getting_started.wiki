@@ -267,3 +267,556 @@ UBUNTU_CHROOT=$PLATFORM_SDK_ROOT/sdks/ubuntu
 sudo mkdir -p $UBUNTU_CHROOT
 sudo tar --numeric-owner -xjf $TARBALL -C $UBUNTU_CHROOT
 ```
+
+# 5.1 Checking out Source of the Android base
+Our build process is based around the Android source tree, but where needed we’ve modified some projects, in order to apply patches required to make libhybris function correctly, and to minimise the built-in actions and services in the init.*.rc files.
+Ensure you have setup your name and e-mail address in your Git configuration:
+
+```bash
+HABUILD_SDK $
+git config --global user.name "Your Name"
+git config --global user.email "you@example.com"
+```
+
+Ensure Ubuntu chroot has cpio installed:
+
+```bash
+HABUILD_SDK $
+sudo apt-get install cpio
+```
+
+You also need to install the **repo** command from the AOSP source code repositories, see [Installing repo.](https://source.android.com/docs/setup/download#installing-repo)
+
+> **Note**: If your port requires OpenJDK 1.7 or older, use the older repo tool for legacy Python 2 systems
+
+After you’ve installed the repo command, a set of commands below will download the required projects for building the modified parts of the Android base used in Sailfish OS hardware adaptations
+
+All available Android base variants and versions that you can port on can be seen here: [https://github.com/ mer-hybris/android/branches](https://github.com/mer-hybris/android/branches)
+
+Choose a version which has the best hardware support for your device.
+
+Alternatively, you can patch an Android base of your choosing (e.g. be it CAF or AOSP or another).
+
+The result of your Sailfish OS port will be an installable ZIP file. Before deploying it onto your device, you’ll have to flash a corresponding version of the Android base, so Sailfish OS can re-use its Android HAL shared objects.
+
+If your primary ROM does not match your Android base or its version, and you would like to keep it on your device, then look for MultiROM support for it. Starting with its version v28, it supports booting Sailfish OS.
+
+This porting guide is using Nexus 5 and CyanogenMod 11.0 version as example:
+
+```bash
+HABUILD_SDK $
+sudo mkdir -p $ANDROID_ROOT
+sudo chown -R $USER $ANDROID_ROOT
+cd $ANDROID_ROOT
+repo init -u https://github.com/mer-hybris/android.git -b hybris-11.0
+```
+
+## 5.2 Device repos
+The local manifest contains device-specific repositories, for Android as well as for the mer-hybris builds.
+
+If your device has already been ported, its codes properly placed on GitHub, you should check this repository: [https://github.com/mer-hybris/local_manifests](https://github.com/mer-hybris/local_manifests) (choose the branch of hybris-* that your are porting to), and use $DEVICE.xml file instead of creating a new one in this chapter.
+
+Create directory at first:
+
+```bash
+HABUILD_SDK $
+mkdir $ANDROID_ROOT/.repo/local_manifests
+```
+
+If your are working on a new port, you’ll have to create the local manifest yourself, which contains at least two repos: one for the kernel, another for the device configuration. Find those in the LineageOS device wiki, for Nexus 5 it would be [https://wiki.lineageos.org/devices/hammerhead/build#initialize-the-lineageos-source-repository](https://wiki.lineageos.org/devices/hammerhead/build#initialize-the-lineageos-source-repository) Local manifest below will also need pointing to correct branches - identify which one matches the default manifest branch (stable/cm-11.0 in Nexus 5 case). 
+
+Add the following content to `$ANDROID_ROOT/.repo/local_manifests/$DEVICE.xm`
+
+```bash
+<?xml version="1.0" encoding="UTF-8"?>
+<manifest>
+<project path="device/lge/hammerhead"
+name="CyanogenMod/android_device_lge_hammerhead"
+revision="stable/cm-11.0" />
+<project path="kernel/lge/hammerhead"
+name="CyanogenMod/android_kernel_lge_hammerhead"
+revision="stable/cm-11.0" />
+</manifest>
+```
+
+Time to sync the whole source code, this might take a while: Do not use –fetch-submodules parameter on hybris 18.1 or newer Android bases.
+
+```bash
+HABUILD_SDK $
+repo sync --fetch-submodules
+```
+
+The expected disk usage for the source tree after the sync is 13 GB (as of 2015-09-09, hybris-11.0 branch). Depending on your connection, this might take some time. In the mean time, make yourself familiar with the rest of this guide.
+
+## 5.3 Configure Mountpoint Information
+
+Currently in Sailfish OS, udev starts after initrd, which leaves us not being able to use generic partition names (independent of partition number).
+
+In initrd we then have to specify hardcoded `/dev/mmcblkXpY` nodes for `/boot` and `/data` partitions.
+
+After initrd, systemd needs to mount all other required partitions (such as `/system`, `/firmware`, `/persist`, `/config`, . . . ) for the HAL layer to work. The required partitions are read from *.fstab and init*.rc files, disabled there, and respective .mount units created – all done by `$ANDROID_ROOT/rpm (droid-hal-device)`.
+
+Unfortunately, systemd cannot recognise named partition paths in .mount units, because of the same late start of udev, even though one can see already created nodes under `/dev/block/platform/*/by-name/` or `/dev/block/platform/*/*/by-name`.
+
+To work around this, we need to create a map between partition names and numbers in `hybris/hybris-boot/fixup-mountpoints` for each device, for all partitions – in this way we are sure to cover them all, because if done manually by looking through fstab/rc files, some might get unnoticed
+
+To get that mapping, you should flash and boot an image of your Android base and execute adb shell on your host and something like this: ls -l `/dev/block/platform/*/by-name/` on your device. To get the correct path you must find Android’s fstab in device repository or in device itself and get by-name path like: `block/bootdevice/by-name/userdata`, `ls -l /dev/block/platform/*/*/by-name/` or `block/platform/*/by-name/userdata` from it.
+
+Once you’ve patched fixup-mountpoints, take care if you ever have to run `repo sync --fetch-submodule`s again because it will reset your changes, unless the file `.repo/local_manifests/$DEVICE.xml` is pointing hybris-boot to your fork with the needed fixup- mountpoints changes.
+
+Then when you get to boot to the Sailfish OS UI, please don’t forget to upstream your fixup-mountpoints patch.
+
+## 5.4 Building Relevant Bits of your Android base
+In the Android build tree, run the following in a bash shell (if you are using e.g. zsh, you need to run these commands in a bash shell, as the Android build scripts are assuming you are running bash).
+
+You’ll probably need to iterate this a few times to spot missing repositories, tools, configuration files and others
+
+Before building it is recommended to read extra Android base specific hints from [https://github.com/mer-hybris/hadk-faq#android-base-specific-fixes](https://github.com/mer-hybris/hadk-faq#android-base-specific-fixes)
+
+```bash
+HABUILD_SDK $
+source build/envsetup.sh
+export USE_CCACHE=1
+breakfast $DEVICE
+make -j$(nproc --all) hybris-hal droidmedia
+```
+
+The relevant output bits will be in `out/target/product/$DEVICE/`, in particular:
+- **hybris-boot.img**: Kernel and initrd
+- **hybris-recovery.img**: Recovery boot image
+- **system/** and **root/**: HAL system libraries and binaries
+
+The approximate size of the output directory out/ after make hybris-hal is 10 GB (as of 2019-03-14, hybris-sony-aosp-8.1.0_r52-20190206 branch).
+
+### 5.4.1 Kernel config
+Once the kernel has built you can check the kernel config. You can use the Mer kernel config checker:
+
+```bash
+HABUILD_SDK $
+cd $ANDROID_ROOT
+hybris/mer-kernel-check/mer_verify_kernel_config \
+./out/target/product/$DEVICE/obj/KERNEL_OBJ/.config
+```
+
+Apply listed modifications to the defconfig file that your Android base is using. Which one? It’s different for
+every device, most likely first:
+- Check the value of `TARGET_KERNEL_CONFIG` under `$ANDROID_ROOT/device/$VENDOR/*/BoardConfig*.mk`
+- Examine the output of `make bootimage` for which defconfig is taken when you’re building kernel, e.g.: `make -C kernel/lge/hammerhead ... cyanogenmod_hammerhead_defconfig`
+- Check your Android base kernel’s commit history for the `arch/arm*/configs` folder, look for defconfig
+
+If you are in a rush, get rid only of **ERROR** cases first, but don’t forget to come back to the **WARNING** ones too. After you’ll have applied the needed changes, re-run `make hybris-boot` and re-verify. Lather, rinse, repeat :) Run also `make hybris-recovery` in the end when no more errors.
+
+#### Contribute your mods back
+
+Fork the kernel repo to your GitHub home (indicated by myname in this doc).
+
+For Nexus 5 with CM 11.0 as base, the next action would be (rename where appropriate to match your device/branch)
+
+```bash
+HABUILD_SDK $
+cd kernel/lge/hammerhead
+git checkout -b hybris-11.0
+DEFCONFIG=arch/arm/configs/cyanogenmod_hammerhead_defconfig
+git add $DEFCONFIG
+git commit -m "Hybris-friendly defconfig"
+git remote add myname https://github.com/myname/android_kernel_lge_hammerhead
+git push myname hybris-11.0
+```
+
+Create PR to the forked kernel repo under github/mer-hybris. Ask a mer-hybris admin to create one, if it isn’t there.
+
+Adjust your `.repo/local_manifests/$DEVICE.xml` by replacing the line
+
+```bash
+<project path="kernel/lge/hammerhead"
+name="CyanogenMod/android_kernel_lge_hammerhead"
+revision="stable/cm-11.0-XNG3C" />
+```
+with
+
+```bash
+<project path="kernel/lge/hammerhead"
+name="myname/android_kernel_lge_hammerhead"
+revision="hybris-11.0" />
+```
+
+## 5.5 Common Pitfalls
+- If `repo sync --fetch-submodules` fails with a message like fatal: duplicate path `device/samsung/smdk4412-common in /home/nemo/android/.repo/manifest.xml`, remove the local manifest with `rm .repo/local_manifests/roomservice.xml`
+- If `repo sync --fetch-submodules` fails with some other error message try running `repo sync` to see if it helps. This is usually needed for hybris-18.1 or newer Android bases.
+- If you notice `git clone` commands starting to write out “Forbidden . . . ” on github repos, you might have hit API rate limit. To solve this, put your github credentials into `~/.netrc`. More info can be found following this link: [Perm.auth. with Git repositories](https://confluence.atlassian.com/display/STASH/Permanently+authenticating+with+Git+repositories#PermanentlyauthenticatingwithGitrepositories-Usingthe.netrcfile)
+- **error**: Cannot fetch . . . (GitError: –force-sync not enabled; cannot overwrite a local work tree., usually happens if `repo sync --fetch-submodules` gets interrupted. It is a bug of the repo tool. Ensure all your changes have been safely stowed (check with repo status), and then workaround by:
+```bash
+HABUILD_SDK $
+repo sync --force-sync
+repo sync --fetch-submodules
+```
+- In some cases (with parallel builds), the build can fail, in this case, use `make -j1` ... to retry with a
+non-parallel build and see the error message without output from parallel jobs. The build usually ends with
+the following output:
+
+```bash
+HABUILD_SDK $
+...
+Install: .../out/target/product/$DEVICE/hybris-recovery.img
+...
+Install: .../out/target/product/$DEVICE/hybris-boot.img
+```
+
+# 6 Installing Buikd Tools For Your Device
+
+It is necessary to emulate your target device architecture and file system to build hardware adaptation packages in the next section. Download and install your build tools following instructions below.
+
+> **Important**: Minimum version for SFOS target is 4.3.0.15 (same requirement as for the Platform SDK Chroot earlier)
+
+> **Warning**: To ensure consistency with HADK build scripts, name your tooling SailfishOS-4.5.0 (or whichever release you are building for) instead of suggested SailfishOS-latest, and your target as $VENDOR-$DEVICE-$PORT_ARCH (instead of SailfishOS-latest-aarch64). Ignore the i486 tar get.
+
+For ARM devices, choose aarch64 build target, unless you are building for the armv7hl Sailfish OS userspace.
+
+[https://docs.sailfishos.org/Tools/Platform_SDK/Target_Installation/](https://docs.sailfishos.org/Tools/Platform_SDK/Target_Installation/)
+
+To verify the correct installation of the build tools, cross-compile a simple “Hello, World!” C application with
+`mb2 build-shell`:
+
+```bash
+PLATFORM_SDK $
+cd $HOME
+mkdir hadk-test-tmp
+cd hadk-test-tmp
+cat > main.c << EOF
+#include <stdlib.h>
+#include <stdio.h>
+int main(void) {
+printf("Hello, world!\n");
+return EXIT_SUCCESS;
+}
+EOF
+mb2 -t $VENDOR-$DEVICE-$PORT_ARCH build-init
+mb2 -t $VENDOR-$DEVICE-$PORT_ARCH build-shell gcc main.c -o test
+```
+
+If the compilation was successful you can test the executable by running the following command (this will run the executable using qemu as emulation layer, which is part of the mb2 setup):
+
+```bash
+mb2 -t $VENDOR-$DEVICE-$PORT_ARCH build-shell ./test
+```
+
+The above command should output “Hello, world!” on the console, this proves that the build tools can compile binaries and execute them for your architecture.
+
+# 7 Packaging Droid HAL
+
+In this chapter, we will package the build results of [Building the Android HAL](# 5.1 Checking out Source of the Android base) as RPM packages and create a local RPM repository. From there, the RPM packages can be added to a local target and used to build libhybris and the QPA plugin. They can also be used to build the rootfs.
+
+## 7.1 Creating Repositories for a New Device
+If the folders `rpm`, `hybris/droid-configs`, `hybris-droid-hal-version-$DEVICE` do not exist yet, create them as follows (example is for Nexus 5, adjust as appropriate and push to your GitHub home):
+
+```bash
+PLATFORM_SDK $
+cd $ANDROID_ROOT
+mkdir rpm
+cd rpm
+git init
+git submodule add https://github.com/mer-hybris/droid-hal-device dhd
+# Rename 'hammerhead' and other values as appropriate
+sed -e "s/@DEVICE@/hammerhead/" \
+-e "s/@VENDOR@/lge/" \
+-e "s/@DEVICE_PRETTY@/Nexus 5/" \
+-e "s/@VENDOR_PRETTY@/LG/" \
+dhd/droid-hal-@DEVICE@.spec.template > droid-hal-hammerhead.spec
+# Please review droid-hal-hammerhead.spec before committing!
+git add .
+git commit -m "[dhd] Initial content"
+# Create this repository under your GitHub home
+git remote add myname https://github.com/myname/droid-hal-hammerhead.git
+git push myname master
+cd -
+mkdir -p hybris/droid-configs
+cd hybris/droid-configs
+git init
+git submodule add https://github.com/mer-hybris/droid-hal-configs \
+droid-configs-device
+mkdir rpm
+sed -e "s/@DEVICE@/hammerhead/" \
+-e "s/@VENDOR@/lge/" \
+-e "s/@DEVICE_PRETTY@/Nexus 5/" \
+-e "s/@VENDOR_PRETTY@/LG/" \
+droid-configs-device/droid-config-@DEVICE@.spec.template > \
+rpm/droid-config-hammerhead.spec
+# Please review rpm/droid-config-hammerhead.spec before committing!
+git add .
+git commit -m "[dcd] Initial content"
+# Create this repository under your GitHub home
+git remote add myname https://github.com/myname/droid-config-hammerhead.git
+git push myname master
+cd -
+rpm/dhd/helpers/add_new_device.sh
+# On Nexus 5 the output of the last command is:
+# Creating the following nodes:
+# sparse/
+# patterns/
+# patterns/jolla-configuration-hammerhead.yaml
+# patterns/jolla-hw-adaptation-hammerhead.yaml
+cd hybris/droid-configs
+git add .
+git commit -m "[dcd] Patterns and compositor config"
+git push myname master
+cd -
+mkdir -p hybris/droid-hal-version-hammerhead
+cd hybris/droid-hal-version-hammerhead
+git init
+git submodule add https://github.com/mer-hybris/droid-hal-version
+mkdir rpm
+sed -e "s/@DEVICE@/hammerhead/" \
+-e "s/@VENDOR@/lge/" \
+-e "s/@DEVICE_PRETTY@/Nexus 5/" \
+-e "s/@VENDOR_PRETTY@/LG/" \
+droid-hal-version/droid-hal-version-@DEVICE@.spec.template > \
+rpm/droid-hal-version-hammerhead.spec
+# Please review rpm/droid-hal-version-hammerhead.spec before committing!
+git add .
+git commit -m "[dvd] Initial content"
+# Create this repository under your GitHub home
+git remote add myname \
+https://github.com/myname/droid-hal-version-hammerhead.git
+git push myname master
+```
+
+Now to complete you local manifest, this is how it would be done for Nexus 5. Do it for your device by renaming accordingly:
+
+```bash
+# add the next 3 entries into .repo/local_manifests/hammerhead.xml
+<project path="rpm/"
+name="myname/droid-hal-hammerhead" revision="master" />
+<project path="hybris/droid-configs"
+name="myname/droid-config-hammerhead" revision="master" />
+<project path="hybris/droid-hal-version-hammerhead"
+name="myname/droid-hal-version-hammerhead" revision="master" />
+```
+
+Once all these 3 repositories get upstreamed under [https://github.com/mer-hybris](https://github.com/mer-hybris) create PR into an appropriate branch of the file `.repo/local_manifests/hammerhead.xml` to the [https://github.com/mer-hybris/local_manifests](https://github.com/mer-hybris/local_manifests) repository.
+
+## 7.2 Packaging droid-hal-device
+
+The `$ANDROID_ROOT/rpm/` dir contains the needed .spec file to make a set of RPM packages that form the core Droid hardware adaptation part of the hardware adaptation. It also builds a development package (ends with devel) that contains libraries and headers, which are used when building middleware components later on.
+
+### 7.2.1 Building the droid-hal-device packages
+
+Before building the packages it is recommended to read extra Android base specific hints from [https://github.com/mer-hybris/hadk-faq#android-base-specific-fixes](https://github.com/mer-hybris/hadk-faq#android-base-specific-fixes)
+
+The next step has to be carried out in the Platform SDK chroot:
+
+```bash
+PLATFORM_SDK $
+cd $ANDROID_ROOT
+rpm/dhd/helpers/build_packages.sh --droid-hal
+rpm/dhd/helpers/build_packages.sh --configs
+rpm/dhd/helpers/build_packages.sh --mw
+rpm/dhd/helpers/build_packages.sh --gg
+rpm/dhd/helpers/build_packages.sh --version
+```
+
+This will compile all the needed packages, patterns, middleware and put them under local repository. If anything gets modified, just re-run the appropriate part.
+
+### 7.2.2 Troubleshoot errors from build_packages.sh
+- **Installed (but unpackaged) file(s) foun**d: Add those files to straggler section in your `rpm/droid-hal-$DEVICE.spec` before the %include ... line, for example:
+```bash
+%define straggler_files \
+/init.mmi.boot.sh\
+/init.mmi.touch.sh\
+/init.qcom.ssr.sh\
+/selinux_version\
+/service_contexts\
+%{nil}
+```
+- Lastly, re-run `build_packages.sh --droid-hal`
+
+# 8.1 Additional Packages for Hardware Adaptation
+See Middleware for a list of all middleware components (not all middleware components are used by every device adaptation). Most of them will have already been built by the `build_packages.sh --mw` script, but if you need an extra one, rebuild with `rpm/dhd/helpers/build_packages.sh --mw=GIT_URL`.
+
+Via the flexible system of patterns, you will be able to select only working/needed functions for your device.
+
+## 8.2 Allowed Content in Your Sailfish OS Image
+
+The default set of packages results in a minimal and functional root filesystem
+
+It is forbidden to add proprietary/commercial packages to your image, because royalty fees need to be paid or licence constraints are not allowing to redistribute them. Examples:
+- jolla-xt9 (predictive text input)
+- sailfish-eas (Microsoft Exchange support)
+- aliendalvik (Android™ App Support)
+- sailfish-maps
+- any non-free audio/video codecs, etc.
+
+## 8.3 Patterns
+The selection of packages for each hardware adaptation has to be put into a pattern file, so that creating the image as well as any system updates in the future can pull in and upgrade all packages related to the hardware adaptation.
+
+### 8.3.1 Modifying a pattern
+
+To make an extra modification to a pattern, edit its respective file under `hybris/droid-configs/patterns/`. Take care and always use `git status/stash` commands. Once happy, commit to your GitHub home and eventually PR upstream.
+
+For patterns to take effect on the image, run the following:
+
+```bash
+PLATFORM_SDK $
+cd $ANDROID_ROOT
+rpm/dhd/helpers/build_packages.sh --configs
+```
+
+## 8.4 Building the Image with MIC
+You need to choose a [Sailfish OS](http://en.wikipedia.org/wiki/Sailfish_OS#Version_history) version you want to build
+
+> **Important**: Avoid building older releases unless you know what you’re doing - we do not guarantee backwards compatibility for old Sailfish OS versions! E.g., expect patterns to break as new HA packages get introduced etc. 
+>Ensure you pick the same release as your target was in Installing Build Tools for Your Device. E.g., if target’s ssu lr versions begin with 4.5.0., build Sailfish OS update 4.5.0.19 (check for the latest, non “Early Access” Sailfish OS version)
+
+Build a rootfs using RPM repositories and a kickstart file (NB: all errors are non-critical as long as you end up with a generated .zip image):
+
+```bash
+PLATFORM_SDK $
+# Set the version of your choosing, latest is strongly preferred
+# (check with "Sailfish OS version" link above)
+export RELEASE=4.5.0.19
+# EXTRA_NAME adds your custom tag. It doesn't support '.' dots in it!
+export EXTRA_NAME=-my1
+rpm/dhd/helpers/build_packages.sh --mic
+```
+
+Once obtained the .zip file, sideload via your device’s recovery mode, or examine other particular ways of deploying to your device.
+
+Jolla Store functionality can be enabled only if your device identifies itself uniquely - either via IMEI or (for non-cellular devices) WLAN/BT MAC address. Consult us on #sailfishos-porters IRC channel on oftc.net about details.
+
+If creation fails due to absence of a package required by pattern, note down the package name.
+
+If that package is critical (e.g. libhybris, qt5-qpa-hwcomposer-plugin etc.), build and add it to the local repo as explained in Additional Packages for Hardware Adaptation. Afterwards perform:
+
+- Modifying a pattern
+- Building the Image with MIC
+
+Otherwise if a package is not critical, and you accept to have less functionality (or even unbootable) image, you
+can temporarily comment it out from patterns in `hybris/droid-configs/patterns` and orderly perform:
+
+- Modifying a pattern
+- Building the Image with MIC 
+
+Alternatively (or if you can’t find it among patterns) provide a line beginning with dash (e.g. -jolla-camera) indicating explicit removal of package, to your .ks %packages section (remember that regenerating .ks will overwrite this modification).
+
+## 8.5 Troubleshooting
+
+### 8.5.1 /dev/null - Permission denied (while using mic)
+
+Most likely the partition your Platform SDK resides in, is mounted with nodev option. Remove that option from mount rules
+
+### 8.5.2 Executing commands in the build environment
+
+You can execute commands to build and install packages under the build environment, inspect and debug any issues. The syntax is shown in Installing Build Tools for Your Device.
+
+Note that mb2 uses a working copy of your original build target, which means you can experiment with mb2 build-shell at will, but once you have found a desired fix, make it permanent by recording the changes in your source code (e.g. do not leave installed packages with zypper in lying around, but add them to your .spec’s BuildRequires).
+
+If you break your build environment via mb2 build-shell, you can reset it back to its clean state via `mb2 -t $VENDOR-$DEVICE-$PORT_ARCH build-requires reset`. This happens implicitly after re-running `build_packages.sh`.
+
+Use `mb2 ... build-requires diff `if you want to know what you have done to your build environment with mb2 in terms of installed/removed packages.
+
+`mb2 ... build-shel`l is limited to launch only from directories where you previously ran commands like `mb2 ... build` or `mb2 ... build-init`. Such commands are run under $ANDROID_ROOT during the build of dhd, so you can run `mb2 build-shell` from $ANDROID_ROOT if you find no better place.
+
+# 9.1 Boot and Flashing Process
+
+This varies from device to device. There are a few different boot loaders and flashing mechanisms used for Android devices:
+
+- **fastboot**: Used by most Nexus devices
+- **odin**: Used by most Samsung devices
+
+For flashing fastboot-based devices, use `fastboot` (available in the Platform SDK), for odin-based devices, use [Heimdall](http://glassechidna.com.au/heimdall/).
+
+## 9.2 Operating Blind on an Existing Device
+
+Long story short, you will have to assume that you cannot:
+
+- See any framebuffer console
+- See any error messages of any kind during bootup
+- Get any information relayed from your startup process
+- Set any kind of modified kernel command lines
+
+Hence, we have to learn how to operate blind on a device. The good news is that when you have a working kernel, you can combine it with a init ramdisk and that Android’s USB gadget is built in to most kernel configurations. It is possible then for the ramdisk to set up working USB networking on most devices and then open up a telnet daemon.
+
+The hybris-boot repository contains such an initrd with convenient USB networking, DHCP and telnet server, plus the ability to boot into a Sailfish OS system. The init system in the hybris-boot initrd will attempt to write information via the USB device serial number and model. So dmesg on the host could produce:
+
+```bash
+HOST $
+dmesg # sample output:
+...
+[1094634.238136] usb 2-2: Manufacturer: Mer Boat Loader
+[1094634.238143] usb 2-2: SerialNumber: Mer Debug setting up (DONE_SWITCH=no)
+...
+```
+
+However `dmesg` doesn’t report all changes in the USB subsystem and the init script will attempt to update the iSerial field with information so also do:
+
+```bash
+HOST $
+lsusb -v | grep iSerial # sample output:
+iSerial 3 Mer Debug telnet on port 23 on rndis0 192.168.2.15 - also running udhcpd 
+```
+
+However, if it says something like:
+
+```bash
+[1094634.238143] usb 2-2: SerialNumber: Mer Debug setting up (DONE_SWITCH=yes)
+```
+
+connectivity will be available via `telnet 192.168.2.15 2323` port.
+
+## 9.3 Logs across reboots
+
+```bash
+DEVICE $
+devel-su
+# change Storage=volatile --> Storage=automatic in:
+vi /etc/systemd/journald.conf
+mkdir /var/log/journal
+reboot
+```
+
+Systemd suppresses journal, and some valuable info might get hidden. To prevent this, set `RateLimitInterval=0`
+
+### 9.3.1 Bootloops
+
+If device bootloops, there might be several reasons:
+
+- If it immediately reboots (and especially if it later boots to recovery mode), SELinux is enabled, and all ports based on Android 4.4 (hybris-11.0) up to Android 9.0 (hybris-16.0) need to disable it. Add `CONFIG_SECURITY_SELINUX_BOOTPARAM=y` to your kernel defconfig, and `selinux=0` to your kernel command line (usually in `BOARD_KERNEL_CMDLINE` under `$ANDROID_ROOT/device/$VENDOR/*/BoardConfig*.mk`)
+- If it reboots after a minute or so, be quick and telnet into device, then do:
+```bash
+ln -s /dev/null /etc/systemd/system/ofono.service
+```
+- Check if your /system is mounted by systemd (system.mount unit)
+
+### 9.3.2 Tips
+
+To ease debugging in unstable/halting/logs spamming early ports:
+```bash
+DEVICE $
+systemctl mask droid-hal-init
+systemctl mask user@100000
+```
+
+### 9.3.3 Get connected
+
+Use USB networking to connect to the Internet from your Sailfish OS
+
+Execute on your host as root. Use the interface which your host uses to connect to the Internet. It’s wlan0 in this example:
+
+```bash
+HOST $
+iptables -t nat -A POSTROUTING -o wlan0 -j MASQUERADE
+echo 1 > /proc/sys/net/ipv4/ip_forward
+```
+
+Execute on the device:
+
+```bash
+TARGET $
+route add default gw 192.168.2.X # <- host's usb0 IP
+echo 'nameserver 208.67.222.222' > /etc/resolv.conf
+```
+
+## 9.4 Splitting and Re-Assembling Boot Images
+
+A boot.img file is basically a combination of a Linux kernel and an initramfs as cpio archive. The Platform SDK offer the mkbootimg to build a boot image from a kernel and cpio archive. To split a boot image, use split_bootimg in Platform SDK.
+
+In the Sailfish OS port, a boot image with Sailfish OS-specific scripts will be built automatically. These boot images are then available as hybris-boot.img (for booting into Sailfish OS) and hybris-recovery.img (for debugging via telnet and test-booting).
