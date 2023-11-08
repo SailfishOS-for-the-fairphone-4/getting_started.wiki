@@ -88,6 +88,7 @@ In het voorbeeld zijn er 6 apparaten gevonden op de i2c bus met adres 0x08, 0x09
 
 Om de register van één apparaat uit te lezen kan ook i2cdump gebruikt worden:
 
+```Shell
 FP4:/ # i2cdump -y -f 2 0x5A                                           
      0  1  2  3  4  5  6  7  8  9  a  b  c  d  e  f    0123456789abcdef
 00: 95 30 01 b9 41 00 00 01 00 00 00 00 00 00 00 00    ?0??A..?........
@@ -106,6 +107,7 @@ c0: 00 00 00 00 00 00 00 01 99 06 64 00 5d 12 00 00    .......???d.]?..
 d0: 00 00 00 00 3b 80 f7 20 f0 04 00 3e 00 68 2c 20    ....;?? ??.>.h, 
 e0: 00 7d a8 00 14 04 40 0c 06 6e 00 00 00 5a 00 a1    .}?.??@??n...Z.?
 f0: 00 00 0f f1 10 08 03 f8 53 3f 1f 7d 7f 53 02 0f    ..??????S??}?S??
+```
 
 Om de één register uit te lezen kan i2cget gebruikt worden
 
