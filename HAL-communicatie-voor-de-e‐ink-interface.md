@@ -61,7 +61,10 @@ Om een overzicht te krijgen van alle i2c bussen die beshcikbaar zijn kan de volg
 
 ```Shell
 i2cdetect -l
+```
 
+Met de output:
+```Shell
 127|FP4:/ # i2cdetect -l
 i2c-3   i2c             sde_dp_aux                              I2C Adapter
 i2c-1   i2c             Geni-I2C                                I2C Adapter
@@ -72,7 +75,11 @@ i2c-0   i2c             Geni-I2C                                I2C Adapter
 Om vervolgens alle apparten op één bus uit te lezen kan:
 
 ```Shell
-FP4:/ # i2cdetect -y -a 2                          
+i2cdetect -y -a 2
+```
+Met de output : 
+
+```Shell                          
      0  1  2  3  4  5  6  7  8  9  a  b  c  d  e  f
 00: -- -- -- -- -- -- -- -- UU UU -- -- -- -- -- --
 10: -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- --
@@ -89,7 +96,11 @@ In het voorbeeld zijn er 6 apparaten gevonden op de i2c bus met adres 0x08, 0x09
 Om de register van één apparaat uit te lezen kan ook i2cdump gebruikt worden:
 
 ```Shell
-FP4:/ # i2cdump -y -f 2 0x5A                                           
+i2cdump -y -f 2 0x5A   
+```
+Met de output
+
+```Shell                                        
      0  1  2  3  4  5  6  7  8  9  a  b  c  d  e  f    0123456789abcdef
 00: 95 30 01 b9 41 00 00 01 00 00 00 00 00 00 00 00    ?0??A..?........
 10: 00 00 00 00 01 01 01 01 01 01 1b 00 40 00 00 00    ....???????.@...
