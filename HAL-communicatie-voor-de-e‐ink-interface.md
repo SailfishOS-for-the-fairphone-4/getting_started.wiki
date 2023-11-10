@@ -27,6 +27,18 @@ Omdat deze driver gebruik maakt van de propreirtery HAL laag (zie Call Chain) ka
 
 De I2C staat beschreven in de device tree include file lagoon-qupv3.dtsi. Deze wordt geinclude vanaf lagoon.dtsi. Voor de apparaten op de I2C bus wordt een mix van HAL drivers / Linux kernel drivers gebruikt. Echter kan de I2C bus direct worden uitgelezen vanuit de userspace. Dit kan gedaan worden op twee manieren. Via de command line en via de c header file <linux/i2c-dev.h>. 
 
+
+***
+## 
+
+> [!WARNING]
+>    - Waarschuwing gebruik i2c-tools  
+> Het gebruik van deze commandos stuurt data over de i2c bus. Dit kan gevolgen hebben voor de apparaten die zich hierop bevinden. Er is een kans op data verlies of schade aan het apparaat. 
+
+***
+
+
+
 ## I2C via command line 
 
 De command line tools voor i2c zijn beschikbaar via de package i2c-tools (`sudo apt-get install i2c-tools`). In deze package zijn meerde tools beshcikbaar [(package manual)](https://manpages.debian.org/testing/i2c-tools/index.html):
