@@ -1498,3 +1498,64 @@ Follow the exact same compilation approach as with above packages. Known package
 - **libhybris** Library to allow access to Bionic-based libraries from a glibc-based host system (e.g. hwcomposer, EGL, GLESv2, ..).
 - **qt5-qpa-hwcomposer-plugin** Qt 5 Platform Abstraction Plugin that allows fullscreen rendering to the Droid- based hardware abstraction. It utilizes libhybris and the Android hwcomposer module.
 - **mer-kernel-check** A script that checks if the kernel configuration is suitable for Sailfish OS. Some features must be enabled, as they are needed on Sailfish OS (e.g. to support systemd), other features must be disabled, as they conflict with Sailfish OS (e.g. `CONFIG_ANDROID_PARANOID_NETWORK`) at the moment
+
+# 17 Package Naming Policy
+
+For consistency, certain hardware adaptation / middleware plugin packages have to be named after a certain pattern.
+
+As in the other chapters of this guide, $DEVICE should be replaced with the device codename (e.g. mako for Nexus 4), and the asterisk (*) is used as wildcard / placeholder.
+
+## 17.1 List of naming rules
+
+Packages that are arch-specific (e.g. aarch64), device-specific and contain $DEVICE in their name:
+
+- he arch-specific HAL RPMs (built from droid-hal-device) should be named `droid-hal-$DEVICE` (e.g. droid-hal-mako, `droid-hal-mako-devel`, `droid-hal-mako-img-boot`, `droid-hal-mako-kernel`, `droid-hal-mako-kernel-modules`, `droid-hal-mako-kickstart-configuration`, `droid-hal-mako-patterns`, `droid-hal-mako-policy-settings` and `droid-hal-mako-pulseaudio-settings`)
+- The package containing kickstart files for mic should be named `ssu-kickstarts-$DEVICE` (e.g. `ssu-kickstarts-mako`)
+Package that are arch-independent (noarch), device-specific and contain `$DEVICE` in their name:
+- The arch-independent HAL RPMs (built from droid-hal-device) should be named: `droid-hal-$DEVICE-*` (e.g. `droid-hal-mako-img-recovery` and `droid-hal-mako-sailfish-config`)
+- The SensorFW libhybris plugin configuration should be named `hybris-libsensorfw-qt5-configs` (`hybris-libsensorfw-qt5-configs`)
+Packages that are arch-specific (e.g. aarch64), device-specific, but do not contain $DEVICE:
+- RPMs built from libhybris should be named `libhybris-*` (e.g. `libhybris-libEGL`)
+- Plugins for the non-graphic feedback daemon should be named `ngfd-plugin-*` (e.g. `ngfd-plugin-droid-vibrator`); as well as their Qt plugin `qt5-feedback-haptics-droid-vibrator` (`qt5-feedback-haptics-droid-vibrator`)
+- The QPA hwcomposer plugin should be named `qt5-qpa-hwcomposer-plugin` (`qt5-qpa-hwcomposer-plugin`)
+- The PulseAudio support modules should be named `pulseaudio-modules-droid` (`pulseaudio-modules-droid`)
+- The GStreamer plugins should be named `libgstreamer0.10-`* and/or `gstramer0.10-*` (e.g. `libgstreamer0.10-gralloc`, `libgstreamer0.10-nativebuffer`, `gstreamer0. 10-omx`, `gstreamer0.10-droideglsink` and `gstreamer0.10-droidcamsrc`)
+- The SensorFW libhybris plugin should be named `hybris-libsensorfw-qt5` (`hybris-libsensorfw-qt5`)
+
+## 17.2 List of Provides
+
+- `droid-hal-$DEVICE-*` provides `droid-hal-*` (e.g. `droid-hal-$DEVICE-pulseaudio-settings` provides `droid-hal-pulseaudio-settings`)
+
+## 17.3 TODO
+
+The above “rules” are the current state of our hardware adaptation. Here are some things that should be improved there:
+
+- Some arch-specific packages contain arch-independent config files or binary blobs - make them arch independent (noarch) instead
+- Unify the GStreamer plugin naming (either `libgstreamer0.10-*` or `gstreamer0.10-*`) to not have two naming schemes there
+- The PulseAudio settings package usually is called `pulseaudio-settings-$DEVICE` (we currently have `droid-hal-$DEVICE-pulseaudio-settings`, maybe this can be implemented as a Provides:?)
+- The Linux kernel modules are in `droid-hal-$DEVICE-kernel-modules` at the moment, in other hardware adaptations we use `kmod-xyz-$DEVICE`
+- The recovery partition in the image at the moment is `droid-hal-$DEVICE-img-recovery`, but for other hardware adaptations we use `jolla-recovery-$DEVICE`
+
+# 18 Hardware Adaptation Checklist
+
+Before publishing the adaptation, at least the following features should be checked.
+
+- **Thermal sensor configuration for dsme**
+  - Even if we do not enforce any limits, CSD1 gets temperature info from dsme
+  - Quick test:
+  `dbus-send --system --print-reply --dest=com.nokia.thermalmanager /com/nokia/thermalmanager com.nokia.thermalmanager.battery_temperature`
+- **memnotify patch to kernel + config for mce**
+  - Memory pressure normal|warning|critical affects for example browser
+  - Quick test:
+  `ls /etc/mce/*memnot*`
+- **Watchdog driver in kernel + verify it works with dsme**
+  - We want the device to reboot if userspace gets hopelessly stuck
+  - Some android kernels use hardware watchdog for kernel stuck detection
+  - Quick test:
+  `journalctl -b | grep 'dsme.*watchdog'`
+- **usb-moded works**
+  - Detects charger and PC correctly
+- **USB diag mode works (optional)**
+  - Only needed for factory releases, and not even always for those
+- **USB gadget driver in kernel + verify it works with buteo-mtp**
+  - Android has some MTP logic imlemented at kernel and thus some FFS stuff we need is typically missing
