@@ -820,3 +820,461 @@ echo 'nameserver 208.67.222.222' > /etc/resolv.conf
 A boot.img file is basically a combination of a Linux kernel and an initramfs as cpio archive. The Platform SDK offer the mkbootimg to build a boot image from a kernel and cpio archive. To split a boot image, use split_bootimg in Platform SDK.
 
 In the Sailfish OS port, a boot image with Sailfish OS-specific scripts will be built automatically. These boot images are then available as hybris-boot.img (for booting into Sailfish OS) and hybris-recovery.img (for debugging via telnet and test-booting).
+
+# 10 Flashing The Rootfs Image
+
+In order to be able to use Sailfish OS on the device, the parts that we built and assembled in the previous chapters now need to be flashed to the device. After flashing, Sailfish OS should boot on your device on the next reboot
+
+## 10.1 Prerequisites
+- Android Recovery flashed to your device
+- The stock firmware image (for your version and device)
+- The Android base release (for your version and device)
+- A Sailfish OS rootfs update .zip, created by mic
+
+## 10.2 Flashing back to Stock Android
+
+It is important that you start with a fresh stock image that matches the Android base release version you are going to flash (which in turn is dictated by the Sailfish OS image you are going to flash).
+
+While the Android base (e.g. CyanogenMod) .zip contains all files in `/system/` (e.g. libraries and libhardware modules), the stock image also contains firmware parts and flashables for partitions that are not included in the Android base .zip.
+
+For example, if you are running stock 4.4.2 on a Nexus 4 (mako), and you are going to flash CM 10.1.3 and Sailfish OS to it, you have to first flash the stock 4.2.2 (note that this is 4.2, not 4.4) first, so that the firmware bits are matching the CM version
+
+If you do not flash the right stock version (and therefore firmware), there might be some issues when booting into Sailfish OS:
+
+- Problems accessing `/sdcard/` in recovery (e.g. `adb push` does not work)
+- WLAN, sensors, audio and other hardware not working
+
+If you experience such issues, please make sure you first flash the stock system, ROM, followed by the Android base image, and finally the Sailfish OS update. Please also note that you can’t just take the latest stock ROM and/or Android base ROM - both versions have to match the Android version against which the Sailfish OS adaptation was built.
+
+## 10.3 Flashing using Android Recovery
+
+1. Boot into Android Recovery
+2. Upload the CM release: `adb push cm-10.1.3-$DEVICE.zip /sdcard/`
+3. Upload Sailfish OS: `adb push sailfishos-$DEVICE-devel-1.2.3.4.zip /sdcard/`
+4. In the Recovery on the device:
+1. Clear data and cache (factory reset)
+2. Install the CM release by picking the CM image
+3. Install Sailfish OS by picking the SFOS image
+4. Reboot the device
+
+# 11 Manual Installation and Maintenance
+
+This assumes you are booted into the Android base on your device, can adb shell to it to get a root shell and have your boot image and rootfs tarball ready.
+
+Some of these approaches also work in Android Recovery (there’s an adbd running).
+
+## 11.1 Extracting the rootfs via adb
+
+Replace `sailfishos-devel-hammerhead.tar.bz2` with the name of your rootfs tarball:
+
+```bash
+PLATFORM_SDK $
+adb push sailfishos-devel-hammerhead.tar.bz2 /sdcard/
+adb shell
+su
+mkdir -p /data/.stowaways/sailfishos
+tar --numeric-owner -xvf /sdcard/sailfishos-devel-hammerhead.tar.bz2 -C /data/.stowaways/sailfishos
+```
+
+## 11.2 Flashing the boot image via adb
+
+The following example is for hammerhead, for other devices the output partition and filename is obviously
+different:
+
+```bash
+PLATFORM_SDK $
+cd $ANDROID_ROOT
+adb push out/target/product/hammerhead/hybris-boot.img /sdcard/
+adb shell
+su
+dd if=/sdcard/hybris-boot.img of=/dev/block/mmcblk0p19
+```
+
+## 11.3 Flashing or booting the boot image via fastboot
+
+```bash
+PLATFORM_SDK $
+cd $ANDROID_ROOT
+# to smoke test a boot image without flashing it:
+fastboot boot out/target/product/$DEVICE/hybris-boot.img
+# to permanently flash an image to boot partition:
+fastboot flash boot out/target/product/$DEVICE/hybris-boot.img
+adb shell
+su
+dd if=/sdcard/hybris-boot.img of=/dev/block/mmcblk0p19
+```
+
+## 11.4 Interacting with the rootfs via adb from Android
+
+You can interact with the Sailfish OS rootfs and carry out maintenance (editing files, installing packages, etc..) when booted into an Android system. You have to have your rootfs already installed/extracted. You can use Android’s WLAN connectivity to connect to the Internet and download updates:
+
+```bash
+PLATFORM_SDK $
+adb shell
+su
+mount -o bind /dev /data/.stowaways/sailfishos/dev
+mount -o bind /proc /data/.stowaways/sailfishos/proc
+mount -o bind /sys /data/.stowaways/sailfishos/sys
+chroot /data/.stowaways/sailfishos/ /bin/su -
+echo "nameserver 8.8.8.8" >/etc/resolv.conf
+...
+```
+
+# 12 OTA (Over The Air) Updates
+
+You can setup to upgrade a Sailfish OS device over the air, a.k.a. OTA update.
+
+## 12.1 Prepare the infrastructure
+
+- Ensure your Sailfish OS version is at least 3.2.1 (3.4.0 for aarch64)
+- Create file 20-mydomain.ini (rename “mydomain” as you see fit) under `$ANDROID_ROOT/
+hybris/droid-configs/sparse/usr/share/ssu/repos.d/` with the following content:
+
+```bash
+[release]
+adaptation=https://mydomain.net/%(release)/%(vendor)-%(adaptation)/%(arch)/
+```
+
+- Substitute https://mydomain.net/ with your Web server address (including subpath if exists)
+- The `%(release)/%(vendor)-%(adaptation)/%(arch)/` format is advised, because it’s the most future-proof. E.g. for the Nexus 5 this string would resolve to `4.5.0.19/lge-hammerhead/aarch64/`
+- Commit the above change to droid-configs (including updating the submodule, which introduces timestamped versioning, so updates get picked up)
+- Make new image and ensure devices are flashed which will be receiving future updates
+- Make some changes to your adaptation (e.g. fix some HW issue) and rebuild the affected part via `build_packages.sh`, so that version numbers increase
+
+## 12.2 Test for any breakages
+
+Before deploying any updates to production, they must be tested first.
+
+Prerequisites:
+
+- Web server (e.g. Apache) running on HOST and accessible within network
+- Directory listing doesn’t need to be enabled
+- Assuming Web server’s rootdir is /srv/http
+
+Perform the following:
+
+```bash
+HOST $
+. ~/.hadk.env
+rm -rf /srv/http/sailfish-tmp-test-repo
+cp -ar $ANDROID_ROOT/droid-local-repo/$DEVICE /srv/http/sailfish-tmp-test-repo
+rm -rf /srv/http/sailfish-tmp-test-repo/repo
+createrepo_c /srv/http/sailfish-tmp-test-repo
+```
+
+SSH into your device and execute (substituting https://mydomain.net with the address to your Web server):
+
+```bash
+DEVICE $
+ssu ar sfos-test https://mydomain.net/sailfish-tmp-test-repo
+devel-su -p pkcon install zypper
+devel-su zypper refresh sfos-test
+devel-su zypper dup --from sfos-test
+```
+
+Check that all the packages you touched are to be updated or removed as expected. Afterwards you can press “Yes” to execute the update and check if the device functions as desired, also after reboot.
+
+Once happy, clean up the testing environment:
+
+```bash
+DEVICE $
+ssu rr sfos-test
+HOST $
+rm -rf /srv/http/sailfish-tmp-test-repo
+```
+
+## 12.3 Release into production for all users
+
+Once successfully tested, deploy the stable packages to the release repo:
+
+```bash
+HOST $
+. ~/.hadk.env
+rm -rf /srv/http/$RELEASE/$VENDOR-$DEVICE/$PORT_ARCH
+mkdir -p /srv/http/$RELEASE/$VENDOR-$DEVICE
+cp -ar $ANDROID_ROOT/droid-local-repo/$DEVICE \
+/srv/http/$RELEASE/$VENDOR-$DEVICE/$PORT_ARCH
+rm -rf /srv/http/$RELEASE/$VENDOR-$DEVICE/$PORT_ARCH/repo
+createrepo_c /srv/http/$RELEASE/$VENDOR-$DEVICE/$PORT_ARCH
+```
+
+To receive the update, each device will have to execute devel-su -p version --dup, and reboot when instructed.
+
+## 12.4 Adding custom RPM packages
+
+You can add any other RPM binary packages to the local build repository (i.e. packages that were not created by running `build_packages.sh`). For example:
+
+```shell
+PLATFORM_SDK $
+cd $ANDROID_ROOT
+# Alternatively you can use `mb2 --output-dir ... build` instead of copying
+cp -a path/to/custom-built.rpm droid-local-repo/$DEVICE
+```
+
+To make the devices of your users pull this RPM package in, ensure some other package or pattern requires it, then test and deploy your repo as per instructions above.
+
+## 12.5 Updating to the next Sailfish OS release
+
+If another official Sailfish OS update has been released since you last published your HW adaptation update, perform the following:
+
+Update your SDK target device build environment (see how in the last paragraph of Setup the Platform SDK).
+
+Alternatively, you can remove it and create a new one as per Installing Build Tools for Your Device.
+
+Remove or backup your local build repository:
+
+```bash
+PLATFORM_SDK $
+cd $ANDROID_ROOT
+PREV_RELEASE=4.4.0.68 # adjust to the previous release version you were on
+mv droid-local-repo/$DEVICE droid-local-repo/$DEVICE-$PREV_RELEASE
+mkdir droid-local-repo/$DEVICE
+```
+
+Then rebuild all packages and a new image by executing `build_packages.sh`.
+
+Afterwards test the rebuilt repo. The actual testing sequence on the device will be different:
+
+```bash
+DEVICE $
+ssu ar sfos-test https://mydomain.net/sailfish-tmp-test-repo
+ssu dr adaptation0
+ssu re 4.5.0.19 # adjust to the actual version
+devel-su -p version --dup
+ssu rr sfos-test
+ssu er adaptation0
+```
+
+Then reboot as and test device functionality.
+
+Once satisfactory, publish your repo for all users.
+
+Finally, to receive the update, each device will have to execute:
+
+```bash
+DEVICE $
+ssu re 4.5.0.19 # adjust to the actual version
+devel-su -p version --dup
+```
+
+NOTE: The %(release) in your self-hosted repo (visible via ssu lr) will get updated automatically after ssure.
+
+After `devel-su -p version --dup` has finished, reboot as instructed.
+
+# 13 Modifications and Patches
+
+Running Sailfish OS on top of a Mer Hybris adaptation requires a few modifications to the underlying Android base. We maintain forks of some repos with those patches applied.
+
+## 13.1 Hybris Modifications to an Android base
+
+Our modifications are tracked by our own Hybris-specific repo manifest file. The below sections outline our modifications to these sources.
+
+### 13.1.1 Droid System
+
+In order to work with libhybris, some parts of the lower levels of Android need to be modified:
+
+- **bionic/**
+  - Pass errno from bionic to libhybris (libdsyscalls.so)
+  - Rename `/dev/log/` to `/dev/alog/`
+  - TLS slots need to be re-assigned to not conflict with glibc
+  - Support for `HYBRIS_LD_LIBRARY_PATH` in the linker
+  - Add `/usr/libexec/droid-hybris/system/lib` to the linker search path
+- **external/busybox/**: Busybox is used in the normal and recovery boot images. We need some additional features like mdev and udhcpd
+- **system/core/**
+  - Make cutils and logcat aware of the new log location (`/dev/alog/`)
+  - Add `/usr/libexec/droid-hybris/lib-dev-alog/` to the `LD_LIBRARY_PATH`
+  - Force SELinux OFF since hybris does not utilise the relevant Android parts, and leaving SELinux support ON would then cause device to reboot to recovery
+  - Remove various init and init.rc settings and operations that are handled by systemd and/or Hybris on a Sailfish OS system
+- **frameworks/base/**: Only build servicemanager, bootanimation and androidfw to make the minimal Droid HAL build smaller (no Java content)
+- **libcore/:** Don’t include JavaLibrary.mk, as Java won’t be available
+
+All these modifications have already been done in the mer-hybris GitHub organisation of forks from various Android sources. If its android [manifest is used](https://github.com/mer-hybris/android/), these patches will be included automatically.
+
+In addition to these generic modifications, for some devices and SoCs we also maintain a set of patches to fix issues with drivers that only happen in Sailfish OS, for example:
+
+- **hardware/samsung/**: SEC hwcomposer: Avoid segfault if registerProcs was never called
+
+### 13.1.2 Kernel
+
+For the Kernel, some configuration options must be enabled to support systemd features, and some configuration
+options must be disabled, because they conflict or block certain features of Sailfish OS.
+
+- **Required Configuration Options**: See `$ANDROID_ROOT/hybris/hybris-boot/init-script` function `check_kernel_config()` for a list of required kernel options
+- **Conflicting Configuration Option**s: `CONFIG_ANDROID_PARANOID_NETWORK`: This would make all network connections fail if the user is not in the group with ID 3003
+
+As an alternative to checking the kernel options in the initramfs, the script `$ANDROID_ROOT/hybris/mer-kernel-check` can also be used to verify if all required configuration options have been enabled.
+
+## 13.2 Configuring and Compiling the Kernel
+
+For supported devices, the kernel is built as part of `mka hybris-hal` with the right configuration.
+
+For new devices, you have to make sure to get the right kernel configuration included in the repository. For this, clone the kernel repository for the device into mer-hybris and configure the kernel using `hybris/mer-kernel-check`.
+
+# 14 Detailed Subsystem Adaptation Guides
+
+Sailfish OS uses some kernel interfaces directly, bypassing the android HAL. Mainly this is used in places where the kernel API is stable enough and also used by Android. The other reasons for using kernel APIs directly include better features offered by standard kernel frameworks, differing middleware between Sailfish OS linux and Android, and lastly special features of Sailfish OS.
+
+## 14.1 Vibration / force feedback
+
+The default vibra framework that is used in full featured productized Sailfish OS devices is the force feedback API in kernel input framework. The kernel drivers should either use the ffmemless framework OR provide FF_PERIODIC and FF_RUMBLE support via as a normal input driver. In this chapter we go through the ffmemless aproach of adapting your kernel for Sailfish OS
+
+This is a different method than what is used in community Sailfish OS ports, which utilize the android vibrator / timed-output API. The android vibrator plugins in Sailfish OS middleware have very reduced feature set, and are not recommended for commercial products.
+
+In order to utilize the standard input framework force feedback features of Sailfish OS, the android timed output vibrator kernel driver needs to be converted to a ffmemless driver. The main tasks for this are:
+
+- Enable `CONFIG_INPUT_FF_MEMLESS` kernel config option
+- Disable `CONFIG_ANDROID_TIMED_OUTPUT` kernel config option
+- Change maximum amount of ffmemless effects to 64 by patching ff-memless.c:
+- [http://git.kernel.org/cgit/linux/kernel/git/torvalds/linux.git/tree/drivers/input/ff-memless.c#n41](http://git.kernel.org/cgit/linux/kernel/git/torvalds/linux.git/tree/drivers/input/ff-memless.c#n41)
+
+```bash
+diff --git a/drivers/input/ff-memless.c b/drivers/input/ff-memless.c
+index 117a59a..fa53611 100644
+--- a/drivers/input/ff-memless.c
++++ b/drivers/input/ff-memless.c
+@@ -39,7 +39,7 @@ MODULE_AUTHOR("Anssi Hannula <anssi.hannula@gmail.com>");
+MODULE_DESCRIPTION("Force feedback support for memoryless devices");
+/* Number of effects handled with memoryless devices */
+-#define FF_MEMLESS_EFFECTS 16
++#define FF_MEMLESS_EFFECTS 64
+/* Envelope update interval in ms */
+#define FF_ENVELOPE_INTERVAL 50
+```
+
+- Optionally you can decrease ff-memless control interval so that fade and attack envelopes can be used in short haptic effects as well:
+
+```bash
+diff --git a/drivers/input/ff-memless.c b/drivers/input/ff-memless.c
+index 89d3a3d..33eee2e 100644
+--- a/drivers/input/ff-memless.c
++++ b/drivers/input/ff-memless.c
+@@ -41,7 +41,7 @@ MODULE_DESCRIPTION("Force feedback support for memoryless devi
+#define FF_MEMLESS_EFFECTS 64
+/* Envelope update interval in ms */
+-static int ff_envelope_interval = 50;
++static int ff_envelope_interval = 10;
+module_param(ff_envelope_interval, int, S_IWUSR | S_IRUGO);
+#define FF_EFFECT_STARTED 0
+```
+
+- If your platform happens to already support a ffmemless based vibra driver, just enable it and fix any issues that you see. Otherwise go through the rest of the points below.
+- Convert the android timed output vibra driver to support to ffmemless
+  - Add `“#include <linux/input.h>”`
+  - Create a ffmemless play function.
+  - Examples of ffmemless play functions / ffmemless drivers:
+  - [https://git.kernel.org/pub/scm/linux/kernel/git/torvalds/linux.git/tree/drivers/input/misc/arizona-haptics.c#n110](https://git.kernel.org/pub/scm/linux/kernel/git/torvalds/linux.git/tree/drivers/input/misc/arizona-haptics.c#n110)
+  - [https://git.kernel.org/pub/scm/linux/kernel/git/torvalds/linux.git/tree/drivers/input/misc/max8997_haptic.c#n231](https://git.kernel.org/pub/scm/linux/kernel/git/torvalds/linux.git/tree/drivers/input/misc/max8997_haptic.c#n231)
+  - [https://git.kernel.org/pub/scm/linux/kernel/git/torvalds/linux.git/tree/drivers/input/misc/pm8xxx-vibrator.c#n130](https://git.kernel.org/pub/scm/linux/kernel/git/torvalds/linux.git/tree/drivers/input/misc/pm8xxx-vibrator.c#n130)
+  - At probe, create a ffmemless device with input_ff_create_memless
+  - [https://git.kernel.org/pub/scm/linux/kernel/git/torvalds/linux.git/tree/include/linux/input.h#n531](https://git.kernel.org/pub/scm/linux/kernel/git/torvalds/linux.git/tree/include/linux/input.h#n531)
+  - And register the resulting device with input_device_register.
+  - Remember to clean up the input device structure at driver exit
+  - The example ffmemless drivers above can be used for reference
+
+The userspace configuration haptic feedback and effects is handled with ngfd configuration files, see more details
+in
+- 15.3 Non-Graphical Feedback Daemon (NGFD)
+
+## 14.2 GStreamer v1.0
+
+Sailfish OS 2.0 introduces GStreamer v1.0 with hardware-accelerated video and audio encoding and decoding in Camera, Gallery and Browser, and deprecates GStreamer v0.10.
+
+The GStreamer-droid bridge is part of the integral build process. If you need to modify its source code, then rebuild it via:
+
+```bash
+PLATFORM_SDK $
+cd $ANDROID_ROOT
+rpm/dhd/helpers/build_packages.sh --gg
+```
+
+## 14.3 Camera
+
+Launch the Camera app. If if shows black screen and becomes non-responsive, enable the `audiosystem-passthrough-dummy-af` package in the patterns and rebuild droid-configs.
+
+If you find some parameters (such as ISO speed or other 3A settings) are missing from camera app, then it’s possible that your camera device is designed to use an older version of the Camera HAL than the default. You can try forcing a HAL v1 connection by adding `FORCE_HAL:=1` to `env.mk` in droidmedia.
+
+## 14.4 Cellular modem
+
+- Ensure Android’s RIL running `ps ax | grep rild` (expect one or two `/system/bin/rild`)
+- If RIL is not running, check why it is not launched from /init*.rc scripts
+- If it’s launched, check where it fails with `/usr/libexec/droid-hybris/system/bin/logcat -b radio`
+- Errors in RIL might look like this: 
+`RIL[0][main] qcril_qmi_modem_power_process_bootup: ESOC node is not available`
+
+After online search this suggests firmware loading issues on Motorola Moto G. Compare with a healthy radio logcat after booting back into CM, not all lines starting with E/RIL... will point to a root cause!
+
+- If it’s firmware loading problem, trace all needed daemons in CM and their loading order as well as all mounted firmware, modem, and baseband partitions.
+- Once RIL is happy, then ofono can be launched. Unmask it if it was previously masked due to causing reboots in Bootloops.
+- If you still get no signal indicator in UI, remove SIM PIN and retry
+- Also install `ofono-tests` package and run `/usr/lib/ofono/test/list-modems`
+- Try to recompile latest ofono master branch from [https://github.com/sailfishos/ofono](https://github.com/sailfishos/ofono)
+- If everything else fails, then stop and strace a failing daemon (either RIL or ofono) from command line manually
+
+### 14.4.1 Phone calls don’t work (but SMS and mobile data works)
+
+If the calling parties cannot hear one another, then the audiosystem-passthrough-dummy-af middleware package is required, which should be enabled in the patterns.
+
+## 14.5 Bluetooth
+
+For bluetooth Sailfish OS uses BlueZ stack from linux.
+
+TODO: bluetooth adaptation guide.
+
+TODO: add detail about audio routing.
+
+## 14.6 WLAN
+
+Typically WLAN drivers are external kernel modules in android adaptations. To set up WLAN for such devices, a systemd service file needs to be created that loads the kernel module at boot. In addition to this you need to check that firmware files and possible HW tuning files are installed in correct locations on the filesystem.
+
+Sailfish OS WLAN adaptation assumes the driver is compatible with WPA supplicant. This means the WLAN device driver has to support cfg80211 interface. In some cases connman (the higher level connection manager in Sailfish) accesses directly the WLAN driver bypassing wpa_supplicant.
+
+The version of currently used wpa_supplicant can be checked from here:
+[https://github.com/sailfishos/wpa_supplicant](https://github.com/sailfishos/wpa_supplicant)
+
+The version of used connman can be checked from here:
+[https://github.com/sailfishos/connman](https://github.com/sailfishos/connman)
+
+### 14.6.1 Special quirks: WLAN hotspot
+
+On some android WLAN drivers, the whole connectivity stack needs to be reset after WLAN hotspot use. For that purpose there is reset service in dsme, please see details how to set that up for your adaptation project in here:
+[https://github.com/sailfishos/dsme/commit/c377c349079b470db38ba6394121b6d899004963](https://github.com/sailfishos/dsme/commit/c377c349079b470db38ba6394121b6d899004963)
+
+## 14.7 NFC
+
+Currently there is no NFC middleware in Sailfish OS. Android HAL API support should be enough for future compatibility.
+
+## 14.8 GPS
+
+Ensure the `test_gps` command gets a fix after a while.
+
+The necessary middleware is already built for you, just add geoclue-provider-hybris package into your patterns.
+
+## 14.9 Audio
+
+For audio, Sailfish OS uses PulseAudio as the main mixer. For audio routing ohmd is used
+
+TODO: Add info about audio routing configuration TODO: Add more info in general
+
+## 14.10 Sensors
+
+Sailfish OS sensor support is based upon Sensor Framework at: [https://github.com/sailfishos/sensorfw](https://github.com/sailfishos/sensorfw)
+
+Hybris based systems can use the hybris sensor adaptor plugins, which uses existing android libhardware sensor adaptations to read sensor data and control.
+
+It can also be configured for standard linux sysfs and evdev sensor interfaces.
+
+It should be configured at /etc/sensorfw/primaryuse.conf, which links to a device specific conf file. Historically named `sensord-<BOARDNAME>.conf`. You can also use any conf file by specifying it on the commandline.
+
+For hybris based platforms, this will be `sensord-hybris.conf`, and most likely will not have to be modified. A copy of this file is already among default configs: [https://github.com/sailfishos/sensorfw/blob/master/config/sensord-hybris.conf](https://github.com/sailfishos/sensorfw/blob/master/config/sensord-hybris.conf) If you do make modifications to it, add the file under `$ANDROID_ROOT/hybris/droid-configs/sparse/etc/sensorfw/primaryuse.conf`
+
+There are already a few device specific conf files to look at if the device needs more configuration. Example of mixed hybris and evdev configuration [https://github.com/sailfishos/sensorfw/blob/master/config/sensord-tbj.conf](https://github.com/sailfishos/sensorfw/blob/master/config/sensord-tbj.conf)
+
+Generally, if sensors are working on the android/hybris side, they will work in sensorfw and up to the Sailfish UI. libhybris comes with `/usr/bin/test_sensors` which can list those Android sensors found
+
+Above Sensor Framework is QtSensors, which requires a configuration file at `/etc/xdg/QtProject/Sensors.conf` which is supplied with the sensorfw backend plugin in QtSensors and a copy of it is already among your default configs.
+
+For Sailfish Core based systems, the QtSensors source code is at: [https://github.com/mer-qt/qtsensors](https://github.com/mer-qt/qtsensors)
+
+Debugging output of sensorfwd can be increased one level during runtime by sending (as root) USR1 signal like so: `kill -USR1 pgrep sensorfwd` or specified on the commandline for startup debugging
+
+Sending `kill -USR2 pgrep sensorfwd` will output a current status report.
