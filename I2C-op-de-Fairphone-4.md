@@ -131,6 +131,6 @@ Volgens het schema bevinden de volgende apparaten zich op NFC_I2C en SNS_I3C
 * SNS_I3C
   - AK09918 @ 0x0C (COMPASS)
 
-#Conclusie / Keuze
+# Conclusie / Keuze
 
 Door de overlap te bekijken tussen wat we terugvinden op het elektrisch schema en wat beshcikbaar is in de software kunnen we vastellen dat NFC_I2C bus i2c-0 is. Dit is de enige bus waarvan we weten welke dit in de software is en waar deze zich op de hardware bevindt. Ook is het mogelijk deze connector te gebruiken vanwege de plaatsing. Daarom kan voor de interface van i2c naar e-ink een interposer geplaats worden in connector J4501 om de i2c-0/NFC_I2C bus te gebruiken.
