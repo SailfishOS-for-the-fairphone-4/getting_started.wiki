@@ -1,13 +1,8 @@
-***
-## 
-
 > [!WARNING]
 >    - Waarschuwing gebruik i2c-tools  
 > Het gebruik van deze commandos stuurt data over de i2c bus. Dit kan gevolgen hebben voor de apparaten die zich hierop bevinden. Er is een kans op data verlies of schade aan het apparaat. 
 >
 > - Het scannen van i2c bus i2c-3 `sde_dp_aux` zorgt voor een volledig crash van het systeem en een hard reboot
-
-***
 
 # Beschikbare I2C bussen
 
