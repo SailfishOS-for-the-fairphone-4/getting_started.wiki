@@ -1,4 +1,8 @@
-# 1.1 Goal
+# 1 Introduction
+
+This wiki is a fork of the official Sailfish OS Hardware Adaptation Development Kit 4.5.0.19 located [here](https://docs.sailfishos.org/Develop/HADK/SailfishOS-HardwareAdaptationDevelopmentKit-4.5.0.19.pdf).
+
+## 1.1 Goal
 
 By following this guide you can set up a Sailfish OS (or another Sailfish Core based) Linux system that will run on an Android device, on top of an existing Android Hardware Adaptation kernel and drivers.
 This consists of:
