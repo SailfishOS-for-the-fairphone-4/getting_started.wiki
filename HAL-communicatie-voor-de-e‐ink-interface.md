@@ -1,6 +1,6 @@
 # HAL & Drivers
 
-Sailfish OS maakt gebruik van de HAL (Hardware Abstraction Layer) om gebruik te maken van de drivers die meegeleverd worden door de fabrikant. Deze drivers worden voornamelijk gebruikt voor Qualcom hardware (Bluetooth, Camera/Multimedia, Graphics, etc...). Daarnaast maakt SailfishOS ook gebruik van linux drivers die in de kernel beschikbaar zijn voor algemen hardware (USB, I2C bus, LED, MTP, etc...). De drivers die gebruikt worden voor verschillende stukken hardware zijn terug te vinden in de [Call Chains beschrijving.](https://docs.sailfishos.org/Reference/Architecture/#call-chains)
+Sailfish OS maakt gebruik van de HAL (Hardware Abstraction Layer) om gebruik te maken van de drivers die meegeleverd worden door de fabrikant. Deze drivers worden voornamelijk gebruikt voor Qualcom hardware (Bluetooth, Camera/Multimedia, Graphics, etc...). Daarnaast maakt SailfishOS ook gebruik van linux drivers die in de kernel beschikbaar zijn voor algemeen hardware (USB, I2C bus, LED, MTP, etc...). De drivers die gebruikt worden voor verschillende stukken hardware zijn terug te vinden in de [Call Chains beschrijving.](https://docs.sailfishos.org/Reference/Architecture/#call-chains)
 
 De architectuur van deze lagen is terug te vinden op de [SailfishOS Architecture pagina.](https://docs.sailfishos.org/Reference/Architecture/)
 
@@ -69,7 +69,7 @@ FP4:/ # i2cdetect -l
 
 ## Detect i2c bus & devices
 
-Om een overzicht te krijgen van alle i2c bussen die beshcikbaar zijn kan de volgende regel uitgevoerd worden.
+Om een overzicht te krijgen van alle i2c bussen die beschikbaar zijn kan de volgende regel uitgevoerd worden.
 
 ```Shell
 i2cdetect -l
