@@ -21,7 +21,7 @@ i2c-2   i2c             Geni-I2C                                I2C Adapter
 i2c-0   i2c             Geni-I2C                                I2C Adapter
 ```
 
-Naast het i2cdetect commandos kan de bus ook achterhaald worden aan de hand van de linux device tree. In het lagoon.dtsi & lagoon-fp4.dtsi bestand staan de volgende i2c bussen beschreven. In de output bestanden voor de gecompilde FP4 kernel is ook één bestand beschikbar maar daarin de volledige samengestellde overlays. Deze heeft alle includes samengevoegd tot één bestand. Dit is terug te vinden in `lagoon-mtp-overlay_fp4.dtbo.dts.tmp` in `~/hadk/out/target/product/FP4/obj/DTB_OBJ/arch/arm64/boot/dts/vendor/qcom`
+Naast het i2cdetect commandos kan de bus ook achterhaald worden aan de hand van de linux device tree. In het lagoon.dtsi & lagoon-fp4.dtsi bestand staan de volgende i2c bussen beschreven. In de output bestanden voor de gecompilde FP4 kernel is ook één bestand beschikbar maar daarin de volledige samengestelde overlays. Deze heeft alle includes samengevoegd tot één bestand. Dit is terug te vinden in `lagoon-mtp-overlay_fp4.dtbo.dts.tmp` in `~/hadk/out/target/product/FP4/obj/DTB_OBJ/arch/arm64/boot/dts/vendor/qcom`
 
 ```
 /*aw881xx I2c is used gpio0 &gpio1 same as nfc in lagoon-pinctrl.dtsi */
@@ -39,7 +39,7 @@ Naast het i2cdetect commandos kan de bus ook achterhaald worden aan de hand van 
 
 ```
 
-In dit bestand wordt ook aangegeven welke apparten zich op de bus bevinden:
+In dit bestand wordt ook aangegeven welke apparaten zich op de bus bevinden:
 
 * &qupv3_se0_i2c
   - stmvl53l3@29
@@ -121,7 +121,7 @@ Er is maar één connector die bereikbaar is waarop een i2c bus bevindt. De J450
 ![image](https://github.com/SailfishOS-for-the-fairphone-4/getting_started/assets/4376281/43ff781b-e2f7-48ca-9912-6b1a617fdb6e)
 
 Volgens het schema bevinden de volgende apparaten zich op NFC_I2C en SNS_I3C
-@ 0x?? is de notitie van het address op het schema, deze bevindt zich niet bij elk apparaat. wat tussen () staat is enige andere notitie bij het onderdeel.
+@ 0x?? is de notitie van het address op het schema, deze bevindt zich niet bij elk apparaat, wat tussen () staat is enige andere notitie bij het onderdeel.
 
 * NFC_I2C
   - ST21NFCDDBGARA9 @ 0x08
@@ -133,4 +133,4 @@ Volgens het schema bevinden de volgende apparaten zich op NFC_I2C en SNS_I3C
 
 # Conclusie / Keuze
 
-Door de overlap te bekijken tussen wat we terugvinden op het elektrisch schema en wat beshcikbaar is in de software kunnen we vastellen dat NFC_I2C bus i2c-0 is. Dit is de enige bus waarvan we weten welke dit in de software is en waar deze zich op de hardware bevindt. Ook is het mogelijk deze connector te gebruiken vanwege de plaatsing. Daarom kan voor de interface van i2c naar e-ink een interposer geplaats worden in connector J4501 om de i2c-0/NFC_I2C bus te gebruiken.
+Door de overlap te bekijken tussen wat we terugvinden op het elektrisch schema en wat beschikbaar is in de software kunnen we vaststellen dat NFC_I2C bus i2c-0 is. Dit is de enige bus waarvan we weten welke dit in de software is en waar deze zich op de hardware bevindt. Ook is het mogelijk deze connector te gebruiken vanwege de plaatsing. Daarom kan voor de interface van i2c naar e-ink een interposer geplaats worden in connector J4501 om de i2c-0/NFC_I2C bus te gebruiken.
