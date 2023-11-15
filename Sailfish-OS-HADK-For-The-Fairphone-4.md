@@ -33,7 +33,8 @@ The development environment uses the Platform SDK, with:
 * a HA build SDK (a minimal Ubuntu chroot required to build the Android sources)
 
 During the HA development you’ll typically have one window/terminal using the HA build SDK where you build and work on Android code and another session using the Platform SDK where you build RPMs for the hardware adaptation.
-Setting up the Platform SDK, as well as the device-specific build environment and the Ubuntu HA build chroot is described in Setting up the SDKs.
+Setting up the Platform SDK, as well as the device-specific build environment and the Ubuntu HA build chroot is described in [Setting up the SDKs](#41-setting-up-required-environment-variables).
+
 Commands and output from the Platform SDK session are indicated using `PLATFORM_SDK $` at the top of the code block, like this:
 
 ```bash
@@ -41,7 +42,8 @@ PLATFORM_SDK $
 echo "run this command in the Platform SDK terminal"
 ```
 
-How to enter `PLATFORM_SDK $` is explained in Setup the Platform SDK.
+How to enter `PLATFORM_SDK $` is explained in [Setup the Platform SDK](#42-setup-the-platform-sdk).
+
 Commands and output from the HA build session are indicated using `HABUILD_SDK $` at the top of the code block, like this:
 
 ```bash
@@ -49,7 +51,7 @@ HABUILD_SDK $
 echo "run this command in the Ubuntu HA build SDK terminal"
 ```
 
-How to enter `HABUILD_SDK $` is explained in Entering Ubuntu Chroot.
+How to enter `HABUILD_SDK $` is explained in [Entering Ubuntu Chroot](#432-entering-ubuntu-chroot).
 
 ---
 
@@ -508,7 +510,7 @@ The above command should output “Hello, world!” on the console, this proves 
 
 # 7 Packaging Droid HAL
 
-In this chapter, we will package the build results of [Building the Android HAL](# 5.1 Checking out Source of the Android base) as RPM packages and create a local RPM repository. From there, the RPM packages can be added to a local target and used to build libhybris and the QPA plugin. They can also be used to build the rootfs.
+In this chapter, we will package the build results of [Building the Android HAL](#51-checking-out-source-of-the-android-base) as RPM packages and create a local RPM repository. From there, the RPM packages can be added to a local target and used to build libhybris and the QPA plugin. They can also be used to build the rootfs.
 
 ## 7.1 Creating Repositories for a New Device
 If the folders `rpm`, `hybris/droid-configs`, `hybris-droid-hal-version-$DEVICE` do not exist yet, create them as follows (example is for Nexus 5, adjust as appropriate and push to your GitHub home):
@@ -634,7 +636,7 @@ This will compile all the needed packages, patterns, middleware and put them und
 - Lastly, re-run `build_packages.sh --droid-hal`
 
 # 8.1 Additional Packages for Hardware Adaptation
-See Middleware for a list of all middleware components (not all middleware components are used by every device adaptation). Most of them will have already been built by the `build_packages.sh --mw` script, but if you need an extra one, rebuild with `rpm/dhd/helpers/build_packages.sh --mw=GIT_URL`.
+See [Middleware](#15-middleware) for a list of all middleware components (not all middleware components are used by every device adaptation). Most of them will have already been built by the `build_packages.sh --mw` script, but if you need an extra one, rebuild with `rpm/dhd/helpers/build_packages.sh --mw=GIT_URL`.
 
 Via the flexible system of patterns, you will be able to select only working/needed functions for your device.
 
@@ -668,7 +670,8 @@ rpm/dhd/helpers/build_packages.sh --configs
 You need to choose a [Sailfish OS](http://en.wikipedia.org/wiki/Sailfish_OS#Version_history) version you want to build
 
 > **Important**: Avoid building older releases unless you know what you’re doing - we do not guarantee backwards compatibility for old Sailfish OS versions! E.g., expect patterns to break as new HA packages get introduced etc. 
->Ensure you pick the same release as your target was in Installing Build Tools for Your Device. E.g., if target’s ssu lr versions begin with 4.5.0., build Sailfish OS update 4.5.0.19 (check for the latest, non “Early Access” Sailfish OS version)
+>
+>Ensure you pick the same release as your target was in [Installing Build Tools for Your Device](#6-installing-buikd-tools-for-your-device). E.g., if target’s ssu lr versions begin with 4.5.0., build Sailfish OS update 4.5.0.19 (check for the latest, non “Early Access” Sailfish OS version)
 
 Build a rootfs using RPM repositories and a kickstart file (NB: all errors are non-critical as long as you end up with a generated .zip image):
 
@@ -688,16 +691,16 @@ Jolla Store functionality can be enabled only if your device identifies itself u
 
 If creation fails due to absence of a package required by pattern, note down the package name.
 
-If that package is critical (e.g. libhybris, qt5-qpa-hwcomposer-plugin etc.), build and add it to the local repo as explained in Additional Packages for Hardware Adaptation. Afterwards perform:
+If that package is critical (e.g. libhybris, qt5-qpa-hwcomposer-plugin etc.), build and add it to the local repo as explained in [Additional Packages for Hardware Adaptation](#81-additional-packages-for-hardware-adaptation). Afterwards perform:
 
-- Modifying a pattern
-- Building the Image with MIC
+- [Modifying a pattern](#831-modifying-a-pattern)
+- [Building the Image with MIC](#84-building-the-image-with-mic)
 
 Otherwise if a package is not critical, and you accept to have less functionality (or even unbootable) image, you
 can temporarily comment it out from patterns in `hybris/droid-configs/patterns` and orderly perform:
 
-- Modifying a pattern
-- Building the Image with MIC 
+- [Modifying a pattern](#831-modifying-a-pattern)
+- [Building the Image with MIC](#84-building-the-image-with-mic)
 
 Alternatively (or if you can’t find it among patterns) provide a line beginning with dash (e.g. -jolla-camera) indicating explicit removal of package, to your .ks %packages section (remember that regenerating .ks will overwrite this modification).
 
@@ -709,7 +712,7 @@ Most likely the partition your Platform SDK resides in, is mounted with nodev op
 
 ### 8.5.2 Executing commands in the build environment
 
-You can execute commands to build and install packages under the build environment, inspect and debug any issues. The syntax is shown in Installing Build Tools for Your Device.
+You can execute commands to build and install packages under the build environment, inspect and debug any issues. The syntax is shown in [Installing Build Tools for Your Device](#6-installing-buikd-tools-for-your-device).
 
 Note that mb2 uses a working copy of your original build target, which means you can experiment with mb2 build-shell at will, but once you have found a desired fix, make it permanent by recording the changes in your source code (e.g. do not leave installed packages with zypper in lying around, but add them to your .spec’s BuildRequires).
 
@@ -1021,9 +1024,9 @@ To make the devices of your users pull this RPM package in, ensure some other pa
 
 If another official Sailfish OS update has been released since you last published your HW adaptation update, perform the following:
 
-Update your SDK target device build environment (see how in the last paragraph of Setup the Platform SDK).
+Update your SDK target device build environment (see how in the last paragraph of [Setup the Platform SDK](#42-setup-the-platform-sdk)).
 
-Alternatively, you can remove it and create a new one as per Installing Build Tools for Your Device.
+Alternatively, you can remove it and create a new one as per [Installing Build Tools for Your Device](#6-installing-buikd-tools-for-your-device).
 
 Remove or backup your local build repository:
 
@@ -1051,7 +1054,7 @@ ssu er adaptation0
 
 Then reboot as and test device functionality.
 
-Once satisfactory, publish your repo for all users.
+Once satisfactory, [publish](#123-release-into-production-for-all-users) your repo for all users.
 
 Finally, to receive the update, each device will have to execute:
 
@@ -1177,7 +1180,7 @@ module_param(ff_envelope_interval, int, S_IWUSR | S_IRUGO);
 
 The userspace configuration haptic feedback and effects is handled with ngfd configuration files, see more details
 in
-- 15.3 Non-Graphical Feedback Daemon (NGFD)
+- [Non-Graphical Feedback Daemon (NGFD)](#153-non-graphical-feedback-daemon-ngfd)
 
 ## 14.2 GStreamer v1.0
 
@@ -1208,7 +1211,7 @@ If you find some parameters (such as ISO speed or other 3A settings) are missing
 After online search this suggests firmware loading issues on Motorola Moto G. Compare with a healthy radio logcat after booting back into CM, not all lines starting with E/RIL... will point to a root cause!
 
 - If it’s firmware loading problem, trace all needed daemons in CM and their loading order as well as all mounted firmware, modem, and baseband partitions.
-- Once RIL is happy, then ofono can be launched. Unmask it if it was previously masked due to causing reboots in Bootloops.
+- Once RIL is happy, then ofono can be launched. Unmask it if it was previously masked due to causing reboots in [Bootloops](#931-bootloops).
 - If you still get no signal indicator in UI, remove SIM PIN and retry
 - Also install `ofono-tests` package and run `/usr/lib/ofono/test/list-modems`
 - Try to recompile latest ofono master branch from [https://github.com/sailfishos/ofono](https://github.com/sailfishos/ofono)
@@ -1323,7 +1326,7 @@ The reason this is not done by default is that typically driver authors mark bit
 
 Sailfish OS supports waking up the device from suspend (unblanking the screen) via double tap gesture to the touchscreen. The touchscreen driver should either emulate KEY_POWER press / release or post a EV_MSC/MSC_GESTURE event with value 0x4 when double tap gesture is detected when waking up from suspend.
 
-In order to avoid excess power drain when device is in pocket facing users skin, some sysfs should be exported to allow disabling the touch screen. The feature requires that the device has a working proximity sensor that can wake up the system when it is suspended (to be able to update touch screen state according to need). To configure MCE that handles this see MCE configuration
+In order to avoid excess power drain when device is in pocket facing users skin, some sysfs should be exported to allow disabling the touch screen. The feature requires that the device has a working proximity sensor that can wake up the system when it is suspended (to be able to update touch screen state according to need). To configure MCE that handles this see [MCE configuration](#152-mce-configuration)
 
 # 15 Middleware
 
@@ -1371,7 +1374,7 @@ Sailfish OS uses NGFD to provide haptic feedback. We use a QtFeedback plugin to 
 
 When configuring haptics it is important to know if your device uses ffmemless or the LED/Droid based vibrator interface.
 
-To determine if your device uses the LED/native interface check for `/sys/class/timed_output/vibrator/enable` or `/sys/class/leds/vibrator/activate`. The exact path for these might be a little different in some cases, e.g. instead of vibrator the path could contain foobar, foobar being the device name in this case. Check for down below Non-Graphic Feedback Daemon Native Vibrator Plugin for more.
+To determine if your device uses the LED/native interface check for `/sys/class/timed_output/vibrator/enable` or `/sys/class/leds/vibrator/activate`. The exact path for these might be a little different in some cases, e.g. instead of vibrator the path could contain foobar, foobar being the device name in this case. Check for down below [Non-Graphic Feedback Daemon Native Vibrator Plugin](#1534-non-graphic-feedback-daemon-native-vibrator-plugin) for more.
 
 If these files are not present it is very likely that your device uses ffmemless to control haptics. To verify if your device uses ffmemless install the `mce-tools` package and run `evdev_trace -i`. If the listing contains a device with the type EV_FF then your device uses ffmemless.
 
