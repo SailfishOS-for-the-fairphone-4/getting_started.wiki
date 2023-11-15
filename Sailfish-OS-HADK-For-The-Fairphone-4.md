@@ -107,7 +107,7 @@ The hybris-boot.img (containing both the kernel and our custom initrd) is flashe
 - Sailfish OS Platform SDK (installation explained later)
 - At least 30 GiB of free disk space (20 GiB source download + more for building) for a complete Android 6 build; a minimal download and HADK build (only hardware adaptation-related components) requires slightly less space. Newer Android base versions yield increasingly bigger size requirement
 
-# 3.0 Preparing Your Device
+# 3 Preparing Your Device
 
 Verify that you can backup and restore your device and that you understand device recovery options. This is not only useful when flashing images you build with this guide, but also in case you want to reset your device to its factory state with stock Android (note that not all Android vendors provide factory images for download, so you might need to create a full backup of your running Android system and store it in a safe place before starting to erase and reflash the device with your custom builds).
 
@@ -126,9 +126,13 @@ See the [ClockworkMod Instructions](https://forum.xda-developers.com/wiki/Clockw
 ## 3.2 Flash and Test your Android base image
 
 Flash an image that you built or obtained of your Android base, whether it’s LineageOS, CAF, AOSP, or another.
+
 The official LineageOS flashing instructions can be found on this [LineageOS wiki page.](https://wiki.lineageos.org/devices/)
+
 You may also want to verify that the Android base build for your device is fully functional, to avoid wasting time with hardware adaptations that have known issues. Also, your device might have some hardware defects - testing in Android verifies that all components are working correctly, so you have a functionality baseline to compare your Sailfish OS build results with.
+
 You should at least check the following features:
+
 - **OpenGL ES 2.0:** Use e.g. [Gears for Android](http://www.jeffboody.net/gears4android.php) to test (the hz you will get there will be max refresh rate).
 - **WLAN connectivity:** Connect to an AP, ad-hoc or set up a mobile access point with your device.
 - **Audio:** Headset detection, earpiece speaker, loudspeakers, etc.
@@ -181,6 +185,7 @@ This ensures that the environment is setup correctly when you use the `ubu-chroo
 ## 4.2 Setup the Platform SDK
 
 Instructions are found on Sailfish OS docs (“Quick start” section is enough, do not install SDK Targets yet): [https://docs.sailfishos.org/Tools/Platform_SDK/Installation/](https://docs.sailfishos.org/Tools/Platform_SDK/Installation/) 
+
 Afterwards, temporarily leave the `PLATFORM_SDK` to top up your `~/.bashrc` with necessary commands:
 
 ```bash
@@ -200,8 +205,7 @@ EOF
 
 sfossdk
 ```
-> **Warning:** With Platform SDK version 4.4.0.58 and olders you need to check the MERSDK variable instead
-of SAILFISH_SDK in the above code snippet.
+> **Warning:** With Platform SDK version 4.4.0.58 and olders you need to check the MERSDK variable instead of SAILFISH_SDK in the above code snippet.
 
 You’ll need some tools which are not installed into the Platform SDK by default:
 - **android-tools-hadk** contains tools and utilities needed for working with the Android SDK
@@ -238,8 +242,7 @@ sudo mkdir -p $UBUNTU_CHROOT
 sudo tar --numeric-owner -xjf $TARBALL -C $UBUNTU_CHROOT
 ```
 
-In case you find you’re not able to gain sudo privileges inside the Ubuntu Chroot, execute the following inside
-the Platform SDK:
+In case you find you’re not able to gain sudo privileges inside the Ubuntu Chroot, execute the following inside the Platform SDK:
 
 ```bash
 PLATFORM_SDK $
@@ -263,6 +266,7 @@ HABUILD_SDK $
 
 ### 4.3.3 If your port requires OpenJDK 1.7 or older
 Our ubu-chroot environment is based on 20.04 LTS which provides OpenJDK 1.8 or newer.
+
 If your Android base build requires an older Java Development Kit, please install the legacy ubu-chroot instead:
 
 ```bash
@@ -276,6 +280,7 @@ sudo tar --numeric-owner -xjf $TARBALL -C $UBUNTU_CHROOT
 
 # 5.1 Checking out Source of the Android base
 Our build process is based around the Android source tree, but where needed we’ve modified some projects, in order to apply patches required to make libhybris function correctly, and to minimise the built-in actions and services in the init.*.rc files.
+
 Ensure you have setup your name and e-mail address in your Git configuration:
 
 ```bash
@@ -404,8 +409,7 @@ hybris/mer-kernel-check/mer_verify_kernel_config \
 ./out/target/product/$DEVICE/obj/KERNEL_OBJ/.config
 ```
 
-Apply listed modifications to the defconfig file that your Android base is using. Which one? It’s different for
-every device, most likely first:
+Apply listed modifications to the defconfig file that your Android base is using. Which one? It’s different for every device, most likely first:
 - Check the value of `TARGET_KERNEL_CONFIG` under `$ANDROID_ROOT/device/$VENDOR/*/BoardConfig*.mk`
 - Examine the output of `make bootimage` for which defconfig is taken when you’re building kernel, e.g.: `make -C kernel/lge/hammerhead ... cyanogenmod_hammerhead_defconfig`
 - Check your Android base kernel’s commit history for the `arch/arm*/configs` folder, look for defconfig
@@ -456,9 +460,7 @@ HABUILD_SDK $
 repo sync --force-sync
 repo sync --fetch-submodules
 ```
-- In some cases (with parallel builds), the build can fail, in this case, use `make -j1` ... to retry with a
-non-parallel build and see the error message without output from parallel jobs. The build usually ends with
-the following output:
+- In some cases (with parallel builds), the build can fail, in this case, use `make -j1` ... to retry with a non-parallel build and see the error message without output from parallel jobs. The build usually ends with the following output:
 
 ```bash
 HABUILD_SDK $
@@ -696,8 +698,7 @@ If that package is critical (e.g. libhybris, qt5-qpa-hwcomposer-plugin etc.), bu
 - [Modifying a pattern](#831-modifying-a-pattern)
 - [Building the Image with MIC](#84-building-the-image-with-mic)
 
-Otherwise if a package is not critical, and you accept to have less functionality (or even unbootable) image, you
-can temporarily comment it out from patterns in `hybris/droid-configs/patterns` and orderly perform:
+Otherwise if a package is not critical, and you accept to have less functionality (or even unbootable) image, you can temporarily comment it out from patterns in `hybris/droid-configs/patterns` and orderly perform:
 
 - [Modifying a pattern](#831-modifying-a-pattern)
 - [Building the Image with MIC](#84-building-the-image-with-mic)
@@ -1103,8 +1104,7 @@ In addition to these generic modifications, for some devices and SoCs we also ma
 
 ### 13.1.2 Kernel
 
-For the Kernel, some configuration options must be enabled to support systemd features, and some configuration
-options must be disabled, because they conflict or block certain features of Sailfish OS.
+For the Kernel, some configuration options must be enabled to support systemd features, and some configuration options must be disabled, because they conflict or block certain features of Sailfish OS.
 
 - **Required Configuration Options**: See `$ANDROID_ROOT/hybris/hybris-boot/init-script` function `check_kernel_config()` for a list of required kernel options
 - **Conflicting Configuration Option**s: `CONFIG_ANDROID_PARANOID_NETWORK`: This would make all network connections fail if the user is not in the group with ID 3003
@@ -1312,7 +1312,7 @@ CONFIG_WATCHDOG_NOWAYOUT=y
 Sailfish OS is compatible with standard kernel multitouch input framework drivers. Protocol A is preferred. The main configuration needed is to symlink the correct event device node to /dev/touchscreen. To do this the best way is to set up a udev rule that checks the devices with evcap script and creates the link once first valid one is found. See more details for evcap here:
 [https://github.com/mer-hybris/evcap](https://github.com/mer-hybris/evcap)
 
-The udev rule can be put to file
+The udev rule can be put to file:
 `/lib/udev/rules.d/61-touchscreen.rules`
 
 The reason this is not done by default is that typically driver authors mark bit varying capabilities as supported and there could be multiple touch controllers on a device, so the final rule is best to be written in a device specific configs package.
@@ -1512,7 +1512,7 @@ As in the other chapters of this guide, $DEVICE should be replaced with the devi
 
 Packages that are arch-specific (e.g. aarch64), device-specific and contain $DEVICE in their name:
 
-- he arch-specific HAL RPMs (built from droid-hal-device) should be named `droid-hal-$DEVICE` (e.g. droid-hal-mako, `droid-hal-mako-devel`, `droid-hal-mako-img-boot`, `droid-hal-mako-kernel`, `droid-hal-mako-kernel-modules`, `droid-hal-mako-kickstart-configuration`, `droid-hal-mako-patterns`, `droid-hal-mako-policy-settings` and `droid-hal-mako-pulseaudio-settings`)
+- The arch-specific HAL RPMs (built from droid-hal-device) should be named `droid-hal-$DEVICE` (e.g. droid-hal-mako, `droid-hal-mako-devel`, `droid-hal-mako-img-boot`, `droid-hal-mako-kernel`, `droid-hal-mako-kernel-modules`, `droid-hal-mako-kickstart-configuration`, `droid-hal-mako-patterns`, `droid-hal-mako-policy-settings` and `droid-hal-mako-pulseaudio-settings`)
 - The package containing kickstart files for mic should be named `ssu-kickstarts-$DEVICE` (e.g. `ssu-kickstarts-mako`)
 Package that are arch-independent (noarch), device-specific and contain `$DEVICE` in their name:
 - The arch-independent HAL RPMs (built from droid-hal-device) should be named: `droid-hal-$DEVICE-*` (e.g. `droid-hal-mako-img-recovery` and `droid-hal-mako-sailfish-config`)
