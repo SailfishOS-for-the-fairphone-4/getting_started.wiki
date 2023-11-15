@@ -647,7 +647,7 @@ The `$ANDROID_ROOT/rpm/` dir contains the needed .spec file to make a set of RPM
 Before building the packages it is recommended to read extra Android base specific hints from [https://github.com/mer-hybris/hadk-faq#android-base-specific-fixes](https://github.com/mer-hybris/hadk-faq#android-base-specific-fixes)
 
 For the FairPhone 4 a few packages should be installed first:
-For more explanation why we install this see [this page](./Building-Middleware-Packages.md#building-middleware-packages)
+For more explanation why we install this see [this page](./Building-Middleware-Packages#building-middleware-packages)
 
 ```bash
 PLATFORM_SDK $
