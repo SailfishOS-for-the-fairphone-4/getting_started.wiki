@@ -407,7 +407,7 @@ cd $ANDROID_ROOT
 ./hybris-patches/apply-patches.sh --mb
 sed  -i "s/CalendarTests/CalendarCommonTests/" platform_testing/build/tasks/tests/platform_test_list.mk
 ```
-For an explenation why this is needed make sure to checkout [Patching the Android Base](./Patching-the-Android-Base.md#patching-the-android-base)
+For an explenation why this is needed make sure to checkout [Patching the Android Base](./Patching-the-Android-Base#patching-the-android-base)
 
 ```bash
 HABUILD_SDK $
