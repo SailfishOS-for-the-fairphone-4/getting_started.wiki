@@ -158,16 +158,17 @@ We recommend that you write down the results of these tests, so you can always r
 
 # 4.1 Setting up required environment variables
 
-Throughout this guide we will be referencing the location of your SDK, device build environment and source code. As is customary with Android hardware adaptations, the device vendor (`$VENDOR`) and device codename (`$DEVICE`) are also used, both in scripts and configuration files. **Throughout this guide as example, we’ll use Nexus 5 (lge/hammerhead for its vendor/device pair), and port it using CyanogenMod 11.0 version as the “Android base”.** Thus ensure you read the code snippets carefully and rename where appropriate for your ported device/vendor/base
+Throughout this guide we will be referencing the location of your SDK, device build environment and source code. As is customary with Android hardware adaptations, the device vendor (`$VENDOR`) and device codename (`$DEVICE`) are also used, both in scripts and configuration files. **Throughout this guide as example, we’ll use FairPhone 4 (fairphone/FP4 for its vendor/device pair), and port it using LineageOS 18.1 version as the “Android base”.** Thus ensure you read the code snippets carefully and rename where appropriate for your ported device/vendor/base
 
 Now run the following commands on your host operating system fitting for your device and setup
 
 ```bash
 HOST $
+
 cat <<'EOF' > $HOME/.hadk.env
 export ANDROID_ROOT="$HOME/hadk"
-export VENDOR="lge"
-export DEVICE="hammerhead"
+export VENDOR="fairphone"
+export DEVICE="FP4"
 # "armv7hl" is still supported, but we encourage to have full 64bit ports
 export PORT_ARCH="aarch64"
 # Uncomment the next line to conveniently build all RPMs in local repo:
@@ -319,13 +320,20 @@ HABUILD_SDK $
 sudo mkdir -p $ANDROID_ROOT
 sudo chown -R $USER $ANDROID_ROOT
 cd $ANDROID_ROOT
-repo init -u https://github.com/mer-hybris/android.git -b hybris-11.0
+repo init -u https://www.github.com/Sailfishos-for-the-fairphone-4/android.git -b hybris-18.1 # If it fails because it cannot find  make sure you added it to the path or use `~/bin/repo` instead. To add repo to path with export PATH=/home/$USER/bin:$PATH
 ```
 
 ## 5.2 Device repos
 The local manifest contains device-specific repositories, for Android as well as for the mer-hybris builds.
 
 If your device has already been ported, its codes properly placed on GitHub, you should check this repository: [https://github.com/mer-hybris/local_manifests](https://github.com/mer-hybris/local_manifests) (choose the branch of hybris-* that your are porting to), and use $DEVICE.xml file instead of creating a new one in this chapter.
+
+For the Fairphone 4 since there is already a manifest created use the following command:
+```bash
+HABUILD_SDK $
+
+mkdir -p $ANDROID_ROOT/.repo/local_manifests && cp $ANDROID_ROOT/.repo/manifests/FP4.xml $ANDROID_ROOT/.repo/local_manifests/FP4.xml
+```
 
 Create directory at first:
 
@@ -350,7 +358,11 @@ revision="stable/cm-11.0" />
 </manifest>
 ```
 
-Time to sync the whole source code, this might take a while: Do not use –fetch-submodules parameter on hybris 18.1 or newer Android bases.
+Time to sync the whole source code, this might take a while: Do not use –fetch-submodules parameter on hybris 18.1 or newer Android bases. 
+
+If you want to increase the speed when you have a lot of cores add the following parameters where x depends on your internet speed and y depends on the number of cores: `--jobs-network=x --jobs=y`
+
+For reference I use 20 for x with a 1GB/s connection and 16 for y with 8 cores 16 thread CPU.
 
 ```bash
 HABUILD_SDK $
@@ -362,6 +374,8 @@ The expected disk usage for the source tree after the sync is 13 GB (as of 2015-
 ## 5.3 Configure Mountpoint Information
 
 Currently in Sailfish OS, udev starts after initrd, which leaves us not being able to use generic partition names (independent of partition number).
+
+This had already been done for the FairPhone 4, so if you just want to continue building continue to [Building Relevant Bits of your Android base](#54-building-relevant-bits-of-your-android-base)
 
 In initrd we then have to specify hardcoded `/dev/mmcblkXpY` nodes for `/boot` and `/data` partitions.
 
@@ -384,6 +398,17 @@ You’ll probably need to iterate this a few times to spot missing repositories,
 
 Before building it is recommended to read extra Android base specific hints from [https://github.com/mer-hybris/hadk-faq#android-base-specific-fixes](https://github.com/mer-hybris/hadk-faq#android-base-specific-fixes)
 
+For the FairPhone 4 you first need to do the following:
+
+```bash
+HABUILD_SDK $
+
+cd $ANDROID_ROOT
+./hybris-patches/apply-patches.sh --mb
+sed  -i "s/CalendarTests/CalendarCommonTests/" platform_testing/build/tasks/tests/platform_test_list.mk
+```
+For an explenation why this is needed make sure to checkout [Patching the Android Base](./Patching-the-Android-Base.md#patching-the-android-base)
+
 ```bash
 HABUILD_SDK $
 source build/envsetup.sh
@@ -405,8 +430,7 @@ Once the kernel has built you can check the kernel config. You can use the Mer k
 ```bash
 HABUILD_SDK $
 cd $ANDROID_ROOT
-hybris/mer-kernel-check/mer_verify_kernel_config \
-./out/target/product/$DEVICE/obj/KERNEL_OBJ/.config
+hybris/mer-kernel-check/mer_verify_kernel_config ./out/target/product/$DEVICE/obj/DTBO_OBJ/.config ./out/target/product/$DEVICE/obj/DTB_OBJ/.config ./out/target/product/$DEVICE/obj/KERNEL_OBJ/.config
 ```
 
 Apply listed modifications to the defconfig file that your Android base is using. Which one? It’s different for every device, most likely first:
@@ -517,6 +541,8 @@ In this chapter, we will package the build results of [Building the Android HAL]
 ## 7.1 Creating Repositories for a New Device
 If the folders `rpm`, `hybris/droid-configs`, `hybris-droid-hal-version-$DEVICE` do not exist yet, create them as follows (example is for Nexus 5, adjust as appropriate and push to your GitHub home):
 
+For the FairPhone 4 these have already been created, skip this part and check below on what to do next.
+
 ```bash
 PLATFORM_SDK $
 cd $ANDROID_ROOT
@@ -602,6 +628,16 @@ name="myname/droid-hal-version-hammerhead" revision="master" />
 
 Once all these 3 repositories get upstreamed under [https://github.com/mer-hybris](https://github.com/mer-hybris) create PR into an appropriate branch of the file `.repo/local_manifests/hammerhead.xml` to the [https://github.com/mer-hybris/local_manifests](https://github.com/mer-hybris/local_manifests) repository.
 
+```bash
+PLATFORM_SDK $
+
+cd $ANDROID_ROOT
+git clone --recurse-submodules git@github.com:SailfishOS-for-the-fairphone-4/droid-hal-device-FP4.git rpm
+git clone --recurse-submodules git@github.com:SailfishOS-for-the-fairphone-4/droid-configs-FP4.git hybris/droid-configs
+git clone --recurse-submodules git@github.com:SailfishOS-for-the-fairphone-4/droid-hal-version-FP4.git hybris/droid-hal-version-FP4
+git clone --recurse-submodules git@github.com:Sailfishos-for-the-fairphone-4/hybris-installer.git hybris/hybris-installer/
+```
+
 ## 7.2 Packaging droid-hal-device
 
 The `$ANDROID_ROOT/rpm/` dir contains the needed .spec file to make a set of RPM packages that form the core Droid hardware adaptation part of the hardware adaptation. It also builds a development package (ends with devel) that contains libraries and headers, which are used when building middleware components later on.
@@ -609,6 +645,42 @@ The `$ANDROID_ROOT/rpm/` dir contains the needed .spec file to make a set of RPM
 ### 7.2.1 Building the droid-hal-device packages
 
 Before building the packages it is recommended to read extra Android base specific hints from [https://github.com/mer-hybris/hadk-faq#android-base-specific-fixes](https://github.com/mer-hybris/hadk-faq#android-base-specific-fixes)
+
+For the FairPhone 4 a few packages should be installed first:
+For more explanation why we install this see [this page](./Building-Middleware-Packages.md#building-middleware-packages)
+
+```bash
+PLATFORM_SDK $
+
+cd $ANDROID_ROOT
+git clone --recurse-submodules git@github.com:SailfishOS-for-the-fairphone-4/parse-android-dynparts.git hybris/parse-android-dynparts
+git clone --recurse-submodules git@github.com:SailfishOS-for-the-fairphone-4/hidl_audio.git hybris/mw/hidl_audio
+git clone --recurse-submodules git@github.com:mer-hybris/dummy_netd.git hybris/mw/dummy_netd
+git clone --recurse-submodules git@github.com:sailfishos-open/sailfish-fpd-community-test.git hybris/mw/sailfish-fpd-community-test
+
+rpm/dhd/helpers/build_packages.sh --build=hybris/parse-android-dynparts -s rpm/parse-android-dynparts.spec
+rpm/dhd/helpers/build_packages.sh --build=hybris/mw/hidl_audio -s rpm/hidl-audio.spec
+rpm/dhd/helpers/build_packages.sh --build=hybris/mw/dummy_netd -s rpm/dummy_netd.spec
+rpm/dhd/helpers/build_packages.sh --build=hybris/mw/sailfish-fpd-community-test -s rpm/sailfish-fpd-community-test.spec
+
+
+HABUILD $
+
+cd $ANDROID_ROOT
+git clone https://github.com/b100dian/fake_crypt.git hybris/mw/fake_crypt --branch keymaster41
+git clone https://github.com/sailfishos-open/sailfish-fpd-community.git hybris/mw/sailfish-fpd-community
+
+source build/envsetup.sh
+breakfast $DEVICE
+make libbiometry_fp_api fake_crypt
+
+PLATFORM_SDK $
+
+hybris/mw/sailfish-fpd-community/rpm/copy-hal.sh
+rpm/dhd/helpers/build_packages.sh --build=hybris/mw/sailfish-fpd-community
+```
+
+Now continue with the next step.
 
 The next step has to be carried out in the Platform SDK chroot:
 
