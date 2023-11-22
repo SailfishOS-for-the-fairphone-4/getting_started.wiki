@@ -16,7 +16,7 @@ i2c-2   i2c             Geni-I2C                                I2C Adapter
 i2c-0   i2c             Geni-I2C                                I2C Adapter
 ```
 
-Naast het i2cdetect commandos kan de bus ook achterhaald worden aan de hand van de linux device tree. In het lagoon.dtsi & lagoon-fp4.dtsi bestand staan de volgende i2c bussen beschreven [[Path list for FP4 kernel support]](https://www.spinics.net/lists/linux-arm-msm/msg97351.html).
+Naast het i2cdetect commandos kan de bus ook achterhaald worden aan de hand van de linux device tree. In het lagoon.dtsi & lagoon-fp4.dtsi bestand staan de volgende i2c bussen beschreven [[Patch list for FP4 kernel support]](https://www.spinics.net/lists/linux-arm-msm/msg97351.html).
 
 ```
 ~/hadk/kernel/fairphone/sm7225/arch/arm64/boot/dts/vendor/qcom/lagoon.dtsi
