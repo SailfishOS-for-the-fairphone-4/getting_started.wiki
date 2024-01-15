@@ -29,10 +29,10 @@ Als laatste kan er nog gegeken worden naar het ontwikkelen van een PCB, waar de 
 
 # Contact gegevens
 Mocht er nog extra informatie nodig zijn of iets onduidelijk zijn mogen jullie de volgende personen contacteren:
-|             | Discord     | Mail                   |
-|-------------|-------------|------------------------|
-| Daan Smienk | @Mighty_Pig | daansmienk10@gmail.com |
-|             |             |                        |
-|             |             |                        |
+| Student     | Discord     | Mail                   | Nummer        |
+|-------------|-------------|------------------------|---------------|
+| Daan Smienk | @Mighty_Pig | daansmienk10@gmail.com | 06 26294067   |
+|             |             |                        |               |
+|             |             |                        |               |
 
 
