@@ -5,8 +5,12 @@
   * [Overdracht groep 498 "Inkfinity"](./Groep-498%3A-Overdracht-groep-498-"Inkfinity")
   * [Remote adb connection (ssh)](./Groep-498%3A-Remote-adb-connection-(ssh))
 * [Groep 499](./Groep-499)
-  * [Building Middleware Packages](./Groep-499%3A-Building-Middleware-Packages)
-  * [Patching the Android Base](./Groep-499%3A-Patching-the-Android-Base)
-  * [Sailfish OS HADK For The Fairphone 4](./Groep-499%3A-Sailfish-OS-HADK-For-The-Fairphone-4)
   * [Handover information group 499](./Groep-499%3A-Handover-information-499)
+  * [Sailfish OS HADK For The Fairphone 4](./Groep-499%3A-Sailfish-OS-HADK-For-The-Fairphone-4)
+  * [Build Server](./Group-499%3A-Build-Server)
+  * [Docker/Podman](./Group-499%3A-Podman)
+  * [Waydroid](./Group-499%3A-Waydroid)
+  * [Audio](./Group-499%3A-Audio)
+
+
 
