@@ -14,7 +14,7 @@ The goal of this project is to create a fully functional port of Sailfish OS for
 
 The figure blow provides a rough overview of the current state of the project. 
 
-< Hier het plaatje voor met het overzicht wat er al gedaan is >
+![Progress overview](files/chartFairPhone.png)
 
 ## Finished
 
@@ -22,6 +22,7 @@ The figure blow provides a rough overview of the current state of the project.
 
 To build Sailfish OS the user needs to install the build environment first using the following guide: [Installation guide](https://github.com/SailfishOS-for-the-fairphone-4/getting_started). This guide contains a set by step overview of the installation of the build environment. Additional information regarding errors and troubleshooting can be found here: [SailfishOS HADK - Fairphone 4](./Groep-499%3A-Sailfish-OS-HADK-For-The-Fairphone-4) & [Build Server](files/Buildserver%20user%20guide.pdf).
 
+The image resulting from the completed build contains the conditions noted in the table above.
 
 ### Build Server
 
