@@ -22,7 +22,7 @@ The assignment was split between two different teams. Both teams worked on a dif
 
 For team 498 the goal was to add a second display to the back of the Fairphone 4.
 
-The necessary information from the team can be found on the wiki page: [Overdracht groep 498 "Inkfinity"](./Groep-498:%20Overdracht-groep-498-"Inkfinity".md)
+The necessary information from the team can be found on the wiki page: [Overdracht groep 498 "Inkfinity"](https://github.com/SailfishOS-for-the-fairphone-4/getting_started/wiki/Groep-498%3A-Overdracht-groep-498-%22Inkfinity%22)
 
 
 ### Team 499 - Creating a functional Sailfish OS port for the Fairphone 4
@@ -31,6 +31,6 @@ The goal of team 499 during this project was to create a fully functional port o
 
 In short, by now the infrastructure necessary to build and image for the Fairphone 4 is completed. This image now contains the basic functionalities to run a functional version of Sailfish OS on the Fairphone 4.
 
-All the documentation and information to continue this project can be found on the following wiki page: [Handover information group 499](./Groep-499:%20Handover-information-499.md)
+All the documentation and information to continue this project can be found on the following wiki page: [Handover information group 499](https://github.com/SailfishOS-for-the-fairphone-4/getting_started/wiki/Groep-499%3A-Handover-information-499)
 
 
