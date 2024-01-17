@@ -16,14 +16,7 @@ i2c-2   i2c             Geni-I2C                                I2C Adapter
 i2c-0   i2c             Geni-I2C                                I2C Adapter
 ```
 
-Naast het i2cdetect commandos kan de bus ook achterhaald worden aan de hand van de linux device tree. In het lagoon.dtsi & lagoon-fp4.dtsi bestand staan de volgende i2c bussen beschreven [[Patch list for FP4 kernel support]](https://www.spinics.net/lists/linux-arm-msm/msg97351.html).
-
-```
-~/hadk/kernel/fairphone/sm7225/arch/arm64/boot/dts/vendor/qcom/lagoon.dtsi
-~/hadk/kernel/fairphone/sm7225/arch/arm64/boot/dts/vendor/qcom/lagoon-fp4.dtsi
-```
-
-In de output bestanden voor de gecompilde FP4 kernel is ook één bestand beschikbaar maar daarin de volledige samengestelde overlays. Deze heeft alle includes samengevoegd tot één bestand. Dit is terug te vinden in `lagoon-mtp-overlay_fp4.dtbo.dts.tmp` in `~/hadk/out/target/product/FP4/obj/DTB_OBJ/arch/arm64/boot/dts/vendor/qcom`
+Naast het i2cdetect commandos kan de bus ook achterhaald worden aan de hand van de linux device tree. In het lagoon.dtsi & lagoon-fp4.dtsi bestand staan de volgende i2c bussen beschreven. In de output bestanden voor de gecompilde FP4 kernel is ook één bestand beschikbar maar daarin de volledige samengestelde overlays. Deze heeft alle includes samengevoegd tot één bestand. Dit is terug te vinden in `lagoon-mtp-overlay_fp4.dtbo.dts.tmp` in `~/hadk/out/target/product/FP4/obj/DTB_OBJ/arch/arm64/boot/dts/vendor/qcom`
 
 ```
 /*aw881xx I2c is used gpio0 &gpio1 same as nfc in lagoon-pinctrl.dtsi */
