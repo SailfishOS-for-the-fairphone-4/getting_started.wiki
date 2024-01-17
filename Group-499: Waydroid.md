@@ -29,7 +29,7 @@ Technical aspects of Waydroid:
 ### Issues with Waydroid
 
 The issue with Waydroid we ran into is that it needs access to certain
-Binder Nodes in the Android BinderFS[^1]. If you're unfamiliar with the
+Binder Nodes in the Android BinderFS. To read more about the Android BinderFS, I recommend [this blogpost](https://brauner.io/2019/01/09/android-binderfs.html). If you're unfamiliar with the
 BinderFS, contains a summary and additional information on Binder Nodes
 (in Dutch). Generally, all that needs to be done is setting the
 appropriate kernel configuration flags to enable binder nodes and
@@ -79,7 +79,8 @@ We then tried installing Waydroid during the SailfishOS build on the
 build server. The SDK has a tool called `mb2`, which is a wrapper around [rpmbuild](https://linux.die.net/man/8/rpmbuild)
 . This tool is used in the packaging process for the SailfishOS build on
 the build server. We tried adding Waydroid as a package in the pattern
-files[^2]. Unfortunately, this didn't solve the problem either. We tried
+files. Pattern files are a kind of build recipe for the build image. For
+more information, read [chapter 8.3 in the SFOS porters guide](https://docs.sailfishos.org/Develop/HADK/SailfishOS-HardwareAdaptationDevelopmentKit-4.5.0.19.pdf). Unfortunately, this didn't solve the problem either. We tried
 building it manually with mb2. This too, didn't work. Both methods
 either raised dependency errors, or didn't show up after installation.
 
@@ -118,8 +119,3 @@ data-breaklines=""><pre class="sourceCode bash"><code class="sourceCode bash"><s
 We posted a question [on the sailfish forums](https://forum.sailfishos.org/t/the-fairphone-4-thread/17543/2?u=dimac4455). The answers gave us some ideas, but none worked.
 We haven't asked any questions in the IRC chat yet, as we were still
 checking the logs for other ideas. However, we ran out of time.
-
-[^1]: To read more about the Android BinderFS, I recommend [this blogpost](https://brauner.io/2019/01/09/android-binderfs.html).
-[^2]:
-    Pattern files are a kind of build recipe for the build image. For
-    more information, read [chapter 8.3 in the SFOS porters guide](https://docs.sailfishos.org/Develop/HADK/SailfishOS-HardwareAdaptationDevelopmentKit-4.5.0.19.pdf).
