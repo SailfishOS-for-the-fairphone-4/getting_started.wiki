@@ -20,6 +20,8 @@ The assignment was split between two different teams. Both teams worked on a dif
 
 ### Team 498 - Implementation of e-ink module for the Fairphone
 
+For team 498 the goal was to add a second display to the back of the Fairphone 4.
+
 The necessary information from the team can be found on the wiki page: [Overdracht groep 498 "Inkfinity"](./Groep-498$3A-Overdracht-groep-498-"Inkfinity")
 
 

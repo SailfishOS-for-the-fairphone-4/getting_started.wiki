@@ -1,10 +1,15 @@
+# Groep 498-Inkfinity
+
 Op deze pagina zal beschreven worden wat de status is van het huidige project, waar je de benodige informatie kan vinden, eventuele methodes die nog (verder) onderzocht kunnen worden en contact informatie van het vorige groepje indien er iets niet duidelijk is over het status van het project.
 
-# De Opdracht
-Wij hadden als groep de opdracht gekregen om een e-ink display te integreren op de achterkant van de FairPhone 4. Wij hebben als groep gekozen om de [3.7 inch display van Pervasive](https://www.pervasivedisplays.com/product/3-70-e-ink-displays/) te gebruiken. Hiervan hebben we 2 varianten. 1 tje met touch en 1tje met fast update, beide monochrome. 
+## De Opdracht
 
-# De onderzochte methodes
+Wij hadden als groep de opdracht gekregen om een e-ink display te integreren op de achterkant van de Fairphone 4. Wij hebben als groep gekozen om de [3.7 inch display van Pervasive](https://www.pervasivedisplays.com/product/3-70-e-ink-displays/) te gebruiken. Hiervan hebben we 2 varianten. 1 tje met touch en 1tje met fast update, beide monochrome. 
+
+## De onderzochte methodes
+
 Om deze display vanuit de telefoon aan te sturen hebben kwamen we na onderzoek uit op 4 mogelijk heden:
+
 1. De sd card reader slot gebruiken. Deze ondersteunt namelijk heel diep in de kernel spi. De voordelen hiervan is dus dat de gebruiker de display zonder solderen kan instaleren. Hij hoeft dan namelijk alleen de achterkant eraf te halen en de display in de sd card slot te doen. Helaas kwamen wij tijdens het proberen te implementeren hiervan achter dat de sd card driver hoogwaarschijnlijk proprietary drivers zijn, waardoor we ze niet kunnen aanpassen.
 2. De uart port gebruiken om berichten te versturen. Dit is zeker een optie, alleen het veruist de gebruiken wel om de display aan de uart port te solderen. Hiernaast krijg je als gebruiker permanent een melding in beeld dat debuging mode enabled is. Dit komt omdat de uart port als debuging port wordt gebruikt. Dit zal waarschijnlijk wel uit te zetten zijn, maar is zeker niet netjes.
 3. De derde optie is om een i2c bus te vinden, en de display daaraan vast te hangen. Dit kan als je het goed aanpak ook relatief eenvouding voor de gebruiker zijn. Ook heeft het als voordeel dat i2c een bekende standaard is en i2c makkelijk aan te sturen is vanuit de telefoon zelf.
@@ -18,7 +23,8 @@ De i2c bus van de FairPhone werkt op 1.8V. De microcontroller werkt op 3.3V. Hie
 
 Hiernaast is er ook nog een onderzoek gedaan naar het versturen van de notifivatie data vanuit SailfishOS naar de microcontroller. ( TODO: og verhaal schijven samen met Stijn).
 
-# Wat kan er nog verder onderzocht worden
+## Wat kan er nog verder onderzocht worden
+
 Als eerste kan er indien gewenst vanuit de opdracht gever naar de sd card driver/spi. Omdat dit ervoor zorgt dat de gebruiker niks hoeft te solderen en het makkelijk te instaleren is.
 
 Hiernaast moet er ook nog gekeken worden naar hoe je de display stroom gaat geven vanuit de telefoon zelf. Op dit moment doen wij dat namelijk met een externe voeding, alleen dit is natuurlijk niet hoe een gebruiker dit zou willen gebruiken.
@@ -27,12 +33,19 @@ Ook kan er nog gekeken worden naar de ontwikkeling van een zelf ontworpen backpl
 
 Als laatste kan er nog gegeken worden naar het ontwikkelen van een PCB, waar de interposer, bi-directional i2c en de microcontroller in geintegreerd zijn met eventueel een aansluiting voor de display.
 
-# Contact gegevens
+## Hardware
+
+Voor de opdracht hebben we 2 Fairphone 4 gebruikt. 1 daarvan heeft alleen geen UART port meer maar voor de rest is het een normale Fairphone 4. De andere die wij gebruikt hebben bevat alle nodige componenten. Dit bestaat uit de Fairphone 4 zelf, de interposer, I2C converter board, de E-ink diplay, display driver en als laatste de RPI2040 microcontroller. 
+
+De hardware zal te vinden zijn in de opslag kast Alpha. Mocht het daar niet liggen contacteer Hugo Helder.
+
+## Contact gegevens
+
 Mocht er nog extra informatie nodig zijn of iets onduidelijk zijn mogen jullie de volgende personen contacteren:
-| Student     | Discord     | Mail                   | Nummer        |
-|-------------|-------------|------------------------|---------------|
-| Daan Smienk | @Mighty_Pig | daansmienk10@gmail.com | 06 26294067   |
-|             |             |                        |               |
-|             |             |                        |               |
+| Student     | Discord     | Mail                       | Nummer        |
+|-------------|-------------|----------------------------|---------------|
+| Daan Smienk | @Mighty_Pig | <daansmienk10@gmail.com>   | 06 26294067   |
+|             |             |                            |               |
+|             |             |                            |               |
 
 
