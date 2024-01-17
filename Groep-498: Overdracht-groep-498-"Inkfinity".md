@@ -21,7 +21,7 @@ Hiernaast voor het aansturen van de display heb je een microcontroller nodig. Hi
 
 De i2c bus van de Fairphone werkt op 1.8V. De microcontroller werkt op 3.3V. Hierdoor kan je deze twee niet direct op elkaar aansluiten, hiervoor hebben wij een PCB ontworpen en besteld die ervoor zorgt met een bi-directional i2c converter dat dit mogelijk wordt. Hiernaast zit er op de PCB ook een converter op die van 3.3V, 1.8V maakt. Hiernaast hebben wij ook een interposer ontworpen. Wat dit doet is eigenlijk heel simpel. Omdat de i2c bus op een connector zit en de pinnen veel te klein zijn om te solderen zorgt de interposer ervoor dat die de i2c bus beschikbaar maakt op (grotere) wel soldeerbare pinnen. Dit doet hij door simpelweg alle pinnen door te sluizen van boven naar beneden en daarnaast de pinnen die nodig zijn aan de zijkant beschikbaar te maken. 
 
-Voor meer informatie over de interposer kan je [hier naartoe](). Hier bevindt de kicad files van de interposer en ook meer uitleg erover. 
+Voor meer informatie over de interposer kan je [hier naartoe](https://github.com/SailfishOS-for-the-fairphone-4/FP4-J4501-Interposer). Hier bevindt de kicad files van de interposer en ook meer uitleg erover. 
 
 Voor meer informatie over de I2C level shifter moet je [hier naartoe](https://github.com/SailfishOS-for-the-fairphone-4/i2c-level-shifter). Ook hier staan de kicad schema en extra informatie.
 
