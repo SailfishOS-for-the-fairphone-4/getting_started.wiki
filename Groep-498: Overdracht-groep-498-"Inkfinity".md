@@ -37,7 +37,7 @@ Als laatste kan er nog gegeken worden naar het ontwikkelen van een PCB, waar de 
 
 Voor de opdracht hebben we 2 Fairphone 4 gebruikt. 1 daarvan heeft alleen geen UART port meer maar voor de rest is het een normale Fairphone 4. De andere die wij gebruikt hebben bevat alle nodige componenten. Dit bestaat uit de Fairphone 4 zelf, de interposer, I2C converter board, de E-ink diplay, display driver en als laatste de RPI2040 microcontroller. 
 
-De hardware zal te vinden zijn in de opslag kast Alpha. Mocht het daar niet liggen contacteer Harm Snippe.
+De hardware zal te vinden zijn in de opslag kast Alpha. Mocht het daar niet liggen contacteer Hugo Helder.
 
 ## Contact gegevens
 
