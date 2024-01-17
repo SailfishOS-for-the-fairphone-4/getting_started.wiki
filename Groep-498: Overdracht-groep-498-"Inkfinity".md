@@ -15,7 +15,7 @@ Om deze display vanuit de telefoon aan te sturen hebben kwamen we na onderzoek u
 3. De derde optie is om een i2c bus te vinden, en de display daaraan vast te hangen. Dit kan als je het goed aanpak ook relatief eenvouding voor de gebruiker zijn. Ook heeft het als voordeel dat i2c een bekende standaard is en i2c makkelijk aan te sturen is vanuit de telefoon zelf.
 4. De usb port hijacken. Dit was de laatste optie die we onderzocht hadden. Het grootste nadeel hiervan is zoals de naam het zegt je highjackt de usb port waardoor, als je geen splitter toevoegt, je de usb port niet meer kan gebruiken waardoor je dus niet meer kan opladen. Een splitter toevoegen zorgt er wel weer voor voor extra dingen die geimplementeerd moeten worden.
 
-Uiteindelijk hebben wij gekozen voor de derde optie. Meer informatie hierover vindt je op [deze wiki pagina.](https://github.com/SailfishOS-for-the-fairphone-4/getting_started/wiki/I2C-op-de-Fairphone-4).
+Uiteindelijk hebben wij gekozen voor de derde optie. Meer informatie hierover vindt je op [deze wiki pagina.](https://github.com/SailfishOS-for-the-fairphone-4/getting_started/wiki/Groep-498%3A-I2C-op-de-Fairphone-4).
 
 Hiernaast voor het aansturen van de display heb je een microcontroller nodig. Hiervoor hebben wij de Raspberry Pi Pico gekozen. Meer informatie hierover is terug te vinden in het verantwoordings document van xx ( TODO: Link toevoegen).
 
