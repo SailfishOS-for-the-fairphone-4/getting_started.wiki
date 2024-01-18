@@ -36,13 +36,13 @@ Hiernaast is er ook nog een onderzoek gedaan naar het versturen van de notificat
 
 ## Wat kan er nog verder onderzocht worden
 
-Als eerste kan er indien gewenst vanuit de opdracht gever naar de sd card driver/spi. Omdat dit ervoor zorgt dat de gebruiker niks hoeft te solderen en het makkelijk te instaleren is. Daarintegen als de i2c methode goed ontwikkeld wordt zoals beschreven in de laatste punt is hier meer tijd in steken nuteloos.
+Als eerste kan er indien gewenst vanuit de opdrachtgever naar de SD card driver/SPI verder gekeken worden. Omdat dit ervoor zorgt dat de gebruiker niks hoeft te solderen en het makkelijk te instaleren is. Daarentegen als de I2C methode goed ontwikkeld wordt zoals beschreven in het laatste punt is hier meer tijd in steken nutteloos.
 
-Hiernaast moet er ook nog gekeken worden naar hoe je de display stroom gaat geven vanuit de telefoon zelf. Op dit moment doen wij dat namelijk met een externe voeding, alleen dit is natuurlijk niet hoe een gebruiker dit zou willen gebruiken.
+Hiernaast moet er ook nog gekeken worden naar hoe je de display stroom gaat geven vanuit de telefoon zelf. Op dit moment doen wij dat namelijk met een externe voeding, alleen dit is natuurlijk niet hoe een gebruiker dit zou willen gebruiken. Op de interposer is er een voedingspin beschikbaar gemaakt vanuit de telefoon, deze is 2.8V. Het probleem met deze voeding is dat deze niet standaard aan staat. Deze regulator is beshcikbaar vanuit de Qualcomm hardware en lijkt aangestuurd te worden vanuit een proprietary driver. Deze chip bevindt zich waarschijnlijk op één van de aangesloten I2C bussen, dit is gevonden in één van de Device Tree files die gebruikt worden voor de FP4. Mogelijk kan achterhaald worden hoe deze 2.8V aangezet kan worden, dan is het mogelijk deze voeding te gebruiken om de rest van het systeem te voeden. Wel moet er rekening gehouden worden met de hoeveelheid stroom die gebruikt gaat worden en wat deze 2.8V voeding mogelijk kan leveren. Omdat we niet weten wat deze voeding precies doet kunnen we niet zeggen hoeveel stroom deze kan leveren, mogelijk zitten hier limitaties in.
 
-Ook kan er nog gekeken worden naar de ontwikkeling van een zelf ontworpen backplate waarin de display samen met de extra componenten geintegreerd in zijn.
+Ook kan er nog gekeken worden naar de ontwikkeling van een zelf ontworpen backplate waarin de display samen met de extra componenten geïntegreerd in zijn.
 
-Als laatste kan er nog gegeken worden naar het ontwikkelen van een PCB, waar de interposer, bi-directional i2c en de microcontroller in geintegreerd zijn met eventueel een aansluiting voor de display.
+Als laatste kan er nog gekeken worden naar het ontwikkelen van een PCB, waar de interposer, I2C level shifter en de microcontroller in geïntegreerd zijn met eventueel een aansluiting voor de display.
 
 ## Hardware
 
