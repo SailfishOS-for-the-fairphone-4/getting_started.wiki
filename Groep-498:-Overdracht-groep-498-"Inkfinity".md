@@ -1,27 +1,32 @@
 # Groep 498-Inkfinity
 
-Op deze pagina zal beschreven worden wat de status is van het huidige project, waar je de benodige informatie kan vinden, eventuele methodes die nog (verder) onderzocht kunnen worden en contact informatie van het vorige groepje indien er iets niet duidelijk is over het status van het project.
+Op deze pagina zal beschreven worden wat de status is van het huidige project, waar je de benodigde informatie kan vinden, eventuele methodes die nog (verder) onderzocht kunnen worden en contact informatie van de vorige projectgroep. Indien er iets niet duidelijk is kan hierover contact worden opgenomen.
 
 ## De Opdracht
 
-Wij hadden als groep de opdracht gekregen om een e-ink display te integreren op de achterkant van de Fairphone 4. Wij hebben als groep gekozen om de [3.7 inch display van Pervasive](https://www.pervasivedisplays.com/product/3-70-e-ink-displays/) te gebruiken. Hiervan hebben we 2 varianten. 1 tje met touch en 1tje met fast update, beide monochrome. 
+Wij hebben als groep de opdracht gekregen om een e-ink display te integreren op de achterkant van de Fairphone 4. Wij hebben als groep gekozen om de [3.7 inch display van Pervasive Displays](https://www.pervasivedisplays.com/product/3-70-e-ink-displays/) te gebruiken. Hiervan hebben we twee varianten besteld. Een met touch en een met fast update, beide monochrome. 
 
 ## De onderzochte methodes
 
-Om deze display vanuit de telefoon aan te sturen hebben kwamen we na onderzoek uit op 4 mogelijk heden:
+Om dit display vanuit de telefoon aan te sturen hebben we eerst een onderzoek gedaan naar de mogelijke aansluitmethodes. Hieruit kwamen we op vier mogelijke aansluitopties:
 
-1. De sd card reader slot gebruiken. Deze ondersteunt namelijk heel diep in de kernel spi. De voordelen hiervan is dus dat de gebruiker de display zonder solderen kan instaleren. Hij hoeft dan namelijk alleen de achterkant eraf te halen en de display in de sd card slot te doen. Helaas kwamen wij tijdens het proberen te implementeren hiervan achter dat de sd card driver hoogwaarschijnlijk proprietary drivers zijn, waardoor we ze niet kunnen aanpassen.
-2. De uart port gebruiken om berichten te versturen. Dit is zeker een optie, alleen het veruist de gebruiken wel om de display aan de uart port te solderen. Hiernaast krijg je als gebruiker permanent een melding in beeld dat debuging mode enabled is. Dit komt omdat de uart port als debuging port wordt gebruikt. Dit zal waarschijnlijk wel uit te zetten zijn, maar is zeker niet netjes.
-3. De derde optie is om een i2c bus te vinden, en de display daaraan vast te hangen. Dit kan als je het goed aanpak ook relatief eenvouding voor de gebruiker zijn. Ook heeft het als voordeel dat i2c een bekende standaard is en i2c makkelijk aan te sturen is vanuit de telefoon zelf.
-4. De usb port hijacken. Dit was de laatste optie die we onderzocht hadden. Het grootste nadeel hiervan is zoals de naam het zegt je highjackt de usb port waardoor, als je geen splitter toevoegt, je de usb port niet meer kan gebruiken waardoor je dus niet meer kan opladen. Een splitter toevoegen zorgt er wel weer voor voor extra dingen die geimplementeerd moeten worden.
+1. De SD card slot gebruiken. De SD card standaard ondersteunt als basis communicatieprotocol SPI. Deze wordt ook ondersteunt in de linux kernel. De voordelen hiervan zijn dat de gebruiker de display kan installeren zonder iets te solderen aan de telefoon. Voor de installatie hoeft dan namelijk alleen de achterkant eraf gehaald te worden en de display  kan worden aangesloten via een speciale SD card vormige connector in de SD card slot. Helaas kwamen wij tijdens het implementeren/onderzoeken van deze optier erachter dat de SD card driver proprietary drivers zijn, waardoor we ze niet kunnen aanpassen. Hierdoor is het heel lastig/onmogelijk het SPI protocol te gebruiken om direct data over deze databus te sturen.
+2. De UART port gebruiken om berichten te versturen. Dit is zeker een optie, alleen het vereist de gebruiken wel om het display aan de UART port te solderen. Hiernaast krijg je als gebruiker permanent een melding in beeld dat debugging mode enabled is. Dit komt omdat de UART port als debugging port wordt gebruikt. Dit zal waarschijnlijk wel uit te zetten zijn, maar is zeker niet netjes.
+3. De derde optie is om een i2c bus te vinden, en de display daaraan vast te hangen. Dit kan als je het goed aanpakt ook relatief eenvoudig voor de gebruiker zijn. Ook heeft het als voordeel dat i2c een bekende standaard is en i2c makkelijk aan te sturen is vanuit de telefoon (linux kernel) zelf.
+4. De usb port hijacken. Dit was de laatste optie die we onderzocht hebben. Het grootste nadeel hiervan is zoals de naam het zegt het “hijacken” van de usb port. Als je geen splitter toevoegt dan kan je de usb port niet meer kan gebruiken waardoor je dus ook niet meer kan opladen. Een splitter toevoegen zorgt er wel voor dat er extra dingen geïmplementeerd moeten worden.
 
 Uiteindelijk hebben wij gekozen voor de derde optie. Meer informatie hierover vindt je op [deze wiki pagina.](https://github.com/SailfishOS-for-the-fairphone-4/getting_started/wiki/Groep-498%3A-I2C-op-de-Fairphone-4).
 
-Hiernaast voor het aansturen van de display heb je een microcontroller nodig. Hiervoor hebben wij de Raspberry Pi Pico gekozen. Meer informatie hierover is terug te vinden in het verantwoordings document van Coen Cuppen / Jordan Ramirez. [V7-20231206 - Verantwoordingsdocument - Jordan Ramirez.pdf](https://github.com/SailfishOS-for-the-fairphone-4/getting_started/files/13974745/V7-20231206.-.Verantwoordingsdocument.-.Jordan.Ramirez.pdf)
+Met de gekozen methode, I2C bus, kan niet direct het display aangestuurd worden. Dit komt door dat het display gebruik maakt van een SPI bus voor de data die op het scherm en een I2C bus voor de touchscreendata. Om dit alles aan te kunnen sturen vanuit één I2C bus moet er een microcontroller geplaats worden die de communicatie tussen de telefoon en het display & touchscreen regelt. Hiervoor hebben wij de Raspberry Pi Pico (RP2040) gekozen. Meer informatie hierover is terug te vinden in het verantwoordingsdocument van Coen Cuppen / Jordan Ramirez. [V7-20231206 - Verantwoordingsdocument - Jordan Ramirez.pdf](https://github.com/SailfishOS-for-the-fairphone-4/getting_started/files/13974745/V7-20231206.-.Verantwoordingsdocument.-.Jordan.Ramirez.pdf)
 
 
-De i2c bus van de Fairphone werkt op 1.8V. De microcontroller werkt op 3.3V. Hierdoor kan je deze twee niet direct op elkaar aansluiten, hiervoor hebben wij een PCB ontworpen en besteld die ervoor zorgt met een bi-directional i2c converter dat dit mogelijk wordt. Hiernaast zit er op de PCB ook een converter op die van 3.3V, 1.8V maakt. Hiernaast hebben wij ook een interposer ontworpen. Wat dit doet is eigenlijk heel simpel. Omdat de i2c bus op een connector zit en de pinnen veel te klein zijn om te solderen zorgt de interposer ervoor dat die de i2c bus beschikbaar maakt op (grotere) wel soldeerbare pinnen. Dit doet hij door simpelweg alle pinnen door te sluizen van boven naar beneden en daarnaast de pinnen die nodig zijn aan de zijkant beschikbaar te maken. 
+De I2C bus van de Fairphone werkt op 1.8V. De microcontroller werkt op 3.3V. Hierdoor kan je deze twee niet direct op elkaar aansluiten, hiervoor hebben wij een PCB ontworpen en besteld die ervoor zorgt dat het spanningsniveau aangepast wordt (level-shift), en dat dit bi-directional I2C kan level shiften.Hiernaast zit er op de PCB ook een DC-DC converter die van 3.3V, 1.8V maakt, deze wordt gebruikt om de 1.8V kant juist te regelen. Deze spanning kunnen we nog niet uit de telefoon halen. 
+Hiernaast hebben wij ook een interposer ontworpen. Wat dit doet is eigenlijk heel simpel. Omdat de I2C bus op een connector zit en de pinnen veel te klein zijn om te solderen zorgt de interposer ervoor dat de I2C bus beschikbaar gemaakt wordt op wel soldeerbare (grotere) pads/pinnen. Dit doet hij door simpelweg alle pinnen door te sluizen van boven naar beneden en daarnaast de pinnen die nodig zijn aan de zijkant beschikbaar te maken. De interposer maakt gebruik van een connector die volledig symmetrisch is, hierdoor is het mogelijk deze verkeert aan te sluiten. Voor het plaatsen kan het ontwerp in KiCad als hulpmiddel fungeren. Op de interposer bevindt zich een kleine markering die aangeeft welk punt links boven georiënteerd moet zijn. Zie de volgende afbeelding voor een juist geplaatste interposer.
 
+![image](https://github.com/SailfishOS-for-the-fairphone-4/getting_started/assets/4376281/93096d7d-f2b2-47d3-bf9b-5912fd68e7a5)
+
+> [!WARNING]  
+> Voordat de interposer aangesloten wordt, de batterij verwijderen en de oriëntatie controleren.
 Voor meer informatie over de interposer kan je [hier naartoe](https://github.com/SailfishOS-for-the-fairphone-4/FP4-J4501-Interposer). Hier bevindt de kicad files van de interposer en ook meer uitleg erover. 
 
 Voor meer informatie over de I2C level shifter moet je [hier naartoe](https://github.com/SailfishOS-for-the-fairphone-4/i2c-level-shifter). Ook hier staan de kicad schema en extra informatie.
@@ -47,10 +52,9 @@ De hardware zal te vinden zijn in de opslag kast Alpha. Mocht het daar niet ligg
 ## Contact gegevens
 
 Mocht er nog extra informatie nodig zijn of iets onduidelijk zijn mogen jullie de volgende personen contacteren:
-| Student     | Discord     | Mail                       | Nummer        |
-|-------------|-------------|----------------------------|---------------|
-| Daan Smienk | @Mighty_Pig | <daansmienk10@gmail.com>   | 06 26294067   |
-|             |             |                            |               |
-|             |             |                            |               |
+| Student        | Discord         | Mail                          | Nummer      |   |
+|----------------|-----------------|-------------------------------|-------------|---|
+| Daan Smienk    | @Mighty_Pig     | <daansmienk10@gmail.com>      | 06 26294067 |   |
+| Jordan Ramirez | @JordanRamirez. | <jordan.ramirez@student.hu.nl | -           |   |
 
 
