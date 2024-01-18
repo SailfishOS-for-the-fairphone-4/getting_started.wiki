@@ -17,7 +17,8 @@ Om deze display vanuit de telefoon aan te sturen hebben kwamen we na onderzoek u
 
 Uiteindelijk hebben wij gekozen voor de derde optie. Meer informatie hierover vindt je op [deze wiki pagina.](https://github.com/SailfishOS-for-the-fairphone-4/getting_started/wiki/Groep-498%3A-I2C-op-de-Fairphone-4).
 
-Hiernaast voor het aansturen van de display heb je een microcontroller nodig. Hiervoor hebben wij de Raspberry Pi Pico gekozen. Meer informatie hierover is terug te vinden in het verantwoordings document van xx ( TODO: Link toevoegen).
+Hiernaast voor het aansturen van de display heb je een microcontroller nodig. Hiervoor hebben wij de Raspberry Pi Pico gekozen. Meer informatie hierover is terug te vinden in het verantwoordings document van Coen Cuppen / Jordan Ramirez. [V7-20231206 - Verantwoordingsdocument - Jordan Ramirez.pdf](https://github.com/SailfishOS-for-the-fairphone-4/getting_started/files/13974745/V7-20231206.-.Verantwoordingsdocument.-.Jordan.Ramirez.pdf)
+
 
 De i2c bus van de Fairphone werkt op 1.8V. De microcontroller werkt op 3.3V. Hierdoor kan je deze twee niet direct op elkaar aansluiten, hiervoor hebben wij een PCB ontworpen en besteld die ervoor zorgt met een bi-directional i2c converter dat dit mogelijk wordt. Hiernaast zit er op de PCB ook een converter op die van 3.3V, 1.8V maakt. Hiernaast hebben wij ook een interposer ontworpen. Wat dit doet is eigenlijk heel simpel. Omdat de i2c bus op een connector zit en de pinnen veel te klein zijn om te solderen zorgt de interposer ervoor dat die de i2c bus beschikbaar maakt op (grotere) wel soldeerbare pinnen. Dit doet hij door simpelweg alle pinnen door te sluizen van boven naar beneden en daarnaast de pinnen die nodig zijn aan de zijkant beschikbaar te maken. 
 
