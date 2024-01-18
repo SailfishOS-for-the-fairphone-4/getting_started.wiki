@@ -27,7 +27,8 @@ Hiernaast hebben wij ook een interposer ontworpen. Wat dit doet is eigenlijk hee
 
 > [!WARNING]  
 > Voordat de interposer aangesloten wordt, de batterij verwijderen en de oriëntatie controleren.
-Voor meer informatie over de interposer kan je [hier naartoe](https://github.com/SailfishOS-for-the-fairphone-4/FP4-J4501-Interposer). Hier bevindt de kicad files van de interposer en ook meer uitleg erover. 
+
+Voor meer informatie over de interposer kan je [hier naartoe](https://github.com/SailfishOS-for-the-fairphone-4/FP4-J4501-Interposer). Hier bevinden zicht de KiCad files van de interposer. 
 
 Voor meer informatie over de I2C level shifter moet je [hier naartoe](https://github.com/SailfishOS-for-the-fairphone-4/i2c-level-shifter). Ook hier staan de kicad schema en extra informatie.
 
