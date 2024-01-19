@@ -55,7 +55,7 @@ De hardware zal te vinden zijn in de opslag kast Alpha. Mocht het daar niet ligg
 Mocht er nog extra informatie nodig zijn of iets onduidelijk zijn mogen jullie de volgende personen contacteren:
 | Student        | Discord         | Mail                          | Nummer      |   |
 |----------------|-----------------|-------------------------------|-------------|---|
-| Daan Smienk    | @Mighty_Pig     | <daansmienk10@gmail.com>      | 06 26294067 |   |
-| Jordan Ramirez | @JordanRamirez. | <jordan.ramirez@student.hu.nl | -           |   |
+| Daan Smienk    | @Mighty_Pig     | <daan.smienk@student.hu.nl>   | 06 26294067 |   |
+| Jordan Ramirez | @JordanRamirez. | <jordan.ramirez@student.hu.nl>| -           |   |
 
 
