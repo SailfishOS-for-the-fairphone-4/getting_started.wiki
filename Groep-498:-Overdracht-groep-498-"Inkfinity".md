@@ -53,9 +53,20 @@ De hardware zal te vinden zijn in de opslag kast Alpha. Mocht het daar niet ligg
 ## Contact gegevens
 
 Mocht er nog extra informatie nodig zijn of iets onduidelijk zijn mogen jullie de volgende personen contacteren:
-| Student        | Discord         | Mail                          | Nummer      |   |
-|----------------|-----------------|-------------------------------|-------------|---|
-| Daan Smienk    | @Mighty_Pig     | <daan.smienk@student.hu.nl>   | 06 26294067 |   |
-| Jordan Ramirez | @JordanRamirez. | <jordan.ramirez@student.hu.nl>| -           |   |
+| Student        | Discord         | Mail                          | Nummer      |
+|----------------|-----------------|-------------------------------|-------------|
+| Daan Smienk    | @Mighty_Pig     | <daan.smienk@student.hu.nl>   | 06 26294067 |
+| Jordan Ramirez | @JordanRamirez. | <jordan.ramirez@student.hu.nl>| -           |
+
+## Verantwoordings documenten
+
+Tijdens de eerste 4 sprints zijn de gemaakte keuzes beschreven in een verantwoordings document. Deze zijn per persoon hieronder te vinden:
+| Verantwoordings document                                                             |
+|--------------------------------------------------------------------------------------|
+| [Daan Smienk](./files/groep-498/Verantwoordingsdocument%20Daan%20Smienk.pdf)         |
+| [Jordan Ramirez](./files/groep-498/Verantwoordingsdocument%20Jordan%20Ramirez.pdf)   |
+| [Coen Cuppen](./files/groep-498/Verantwoordingsdocument%20Coen%20Cuppen.pdf)         |
+| [Kyrill Westdorp](./files/groep-498/Verantwoordingsdocument%20Kyrill%20Westdorp.pdf) |
+| [Stijn Lukken](./files/groep-498/Verantwoordingsdocument%20Stijn%20Lukken.pdf)       |
 
 
